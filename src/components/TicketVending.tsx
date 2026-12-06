@@ -91,11 +91,11 @@ export const TicketVending: React.FC<TicketVendingProps> = ({ initialSettings, b
         <div className="flex items-center gap-3 min-w-0 flex-1">
           <TicketPhoto mode={selectedMode} className="w-20 h-14 rounded-lg border border-[#353534] shrink-0" />
           <div className="min-w-0">
-            <span className="text-[10px] text-[#cec6aa] font-bold block">選択中の食券</span>
+            <span className="text-xs text-[#cec6aa] font-bold block">選択中の食券</span>
             <div className="flex items-baseline gap-2 flex-wrap">
               <span className="font-dela text-xl text-[#ffe100] leading-tight">{currentConfig.name}</span>
               <span className="text-xs font-bold text-[#e5e2e1]">
-                {mode.lots}ロット ／ 退店ペナルティ「{rule.name}」 ／ スコア×{rule.scoreRate.toFixed(1)}
+                {mode.lots}ロット ／ コール：{currentConfig.speedTarget} ／ 退店ペナルティ「{rule.name}」 ／ スコア×{rule.scoreRate.toFixed(1)}
               </span>
             </div>
           </div>
@@ -119,10 +119,10 @@ export const TicketVending: React.FC<TicketVendingProps> = ({ initialSettings, b
               <Icon name="confirmation_number" className="text-[#ffe100] text-2xl" />
               <div className="flex flex-col">
                 <span className="font-dela text-base text-[#ffffff] tracking-wide">食券売機</span>
-                <span className="font-mono-code text-[10px] text-[#cec6aa] tracking-widest font-bold">AUTOMATIC TICKET VENDING SYSTEM</span>
+                <span className="font-mono-code text-xs text-[#cec6aa] tracking-widest font-bold">AUTOMATIC TICKET VENDING SYSTEM</span>
               </div>
             </div>
-            <span className="text-[11px] font-bold text-[#cec6aa] hidden sm:inline">
+            <span className="text-xs font-bold text-[#cec6aa] hidden sm:inline">
               キー <kbd className="kbd">1</kbd>〜<kbd className="kbd">{MODE_ORDER.length}</kbd> で選択
             </span>
           </div>
@@ -154,7 +154,7 @@ export const TicketVending: React.FC<TicketVendingProps> = ({ initialSettings, b
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className={`font-dela text-xl leading-tight ${s.name}`}>{t.name}</h3>
-                      <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-dela ${s.badge}`}>{t.badge}</span>
+                      <span className={`inline-block px-2 py-0.5 rounded text-xs font-mplus font-black ${s.badge}`}>{t.badge}</span>
                     </div>
                     <p className="text-xs text-[#cec6aa] mt-0.5 font-bold">
                       {t.noddle} / {t.desc}
@@ -162,7 +162,7 @@ export const TicketVending: React.FC<TicketVendingProps> = ({ initialSettings, b
                   </div>
                   <div className="text-right">
                     <span className={`block font-mono-code text-lg font-bold ${s.price}`}>¥{t.price.toLocaleString()}</span>
-                    <span className={`block text-[11px] font-mono-code font-bold whitespace-nowrap ${best ? 'text-[#ffe100]' : 'text-[#cec6aa]'}`}>
+                    <span className={`block text-xs font-mono-code font-bold whitespace-nowrap ${best ? 'text-[#ffe100]' : 'text-[#cec6aa]'}`}>
                       {best ? `ベスト ${best.score}` : '未挑戦'}
                     </span>
                   </div>
@@ -178,12 +178,12 @@ export const TicketVending: React.FC<TicketVendingProps> = ({ initialSettings, b
                 <Icon name="receipt_long" />
               </div>
               <div>
-                <div className="font-dela text-xs text-[#e5e2e1]">発券トレイ</div>
-                <div className="text-[11px] font-bold text-[#cec6aa]" id="issuedMessage">{issuedMessage}</div>
+                <div className="font-mplus font-black text-xs text-[#e5e2e1]">発券トレイ</div>
+                <div className="text-xs font-bold text-[#cec6aa]" id="issuedMessage">{issuedMessage}</div>
               </div>
             </div>
             {showIssuedBadge && (
-              <div className="px-3 py-1 bg-[#ffe100] text-[#0e0e0e] font-dela text-xs rounded shadow-md animate-bounce">食券排出完了！</div>
+              <div className="px-3 py-1 bg-[#ffe100] text-[#0e0e0e] font-mplus font-black text-xs rounded shadow-md animate-bounce">食券排出完了！</div>
             )}
           </div>
         </div>
@@ -193,7 +193,7 @@ export const TicketVending: React.FC<TicketVendingProps> = ({ initialSettings, b
           <div className="bg-[#1c1b1b] rounded-xl p-5 shadow-xl flex flex-col gap-4 border-2 border-[#353534]">
             <div className="flex items-center justify-between pb-2 border-b border-[#353534]">
               <div className="flex flex-col">
-                <span className="text-[10px] text-[#cec6aa] font-bold uppercase tracking-wider">選択中の食券仕様</span>
+                <span className="text-xs text-[#cec6aa] font-bold uppercase tracking-wider">選択中の食券仕様</span>
                 <h2 className="font-dela text-2xl text-[#ffe100] leading-tight">{currentConfig.name}</h2>
               </div>
               <span className="px-2.5 py-1 rounded bg-[#353534] text-[#ffffff] font-mono-code text-sm font-bold border border-[#4c4732]">
@@ -208,25 +208,10 @@ export const TicketVending: React.FC<TicketVendingProps> = ({ initialSettings, b
               <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-[#0e0e0e]/90 backdrop-blur-sm p-2.5 rounded-lg border border-[#353534]">
                 <div className="flex items-center gap-2">
                   <Icon name="psychology_alt" className="text-[#ffb3ae] text-lg" />
-                  <span className="text-xs font-dela text-[#e5e2e1]">
+                  <span className="text-xs font-mplus font-black text-[#e5e2e1]">
                     店主の目線: <span className="text-[#ffe100]">{currentConfig.chefNote}</span>
                   </span>
                 </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2.5 pt-1">
-              <div className="bg-[#201f1f] p-2.5 rounded-lg text-center shadow-sm border border-[#353534]">
-                <span className="text-[10px] text-[#cec6aa] block font-bold">ロット数</span>
-                <span className="font-mono-code text-lg text-[#ffffff] font-black">{mode.lots}杯</span>
-              </div>
-              <div className="bg-[#201f1f] p-2.5 rounded-lg text-center shadow-sm border border-[#353534]">
-                <span className="text-[10px] text-[#cec6aa] block font-bold">コール順</span>
-                <span className="font-mono-code text-lg text-[#ffb3ae] font-black">{currentConfig.speedTarget}</span>
-              </div>
-              <div className="bg-[#201f1f] p-2.5 rounded-lg text-center shadow-sm border border-[#353534]">
-                <span className="text-[10px] text-[#cec6aa] block font-bold">スコア倍率</span>
-                <span className="font-mono-code text-lg text-[#ffe100] font-black">×{rule.scoreRate.toFixed(2)}</span>
               </div>
             </div>
 
@@ -253,20 +238,20 @@ export const TicketVending: React.FC<TicketVendingProps> = ({ initialSettings, b
                       }`}
                     >
                       <span className="flex w-full items-center justify-between">
-                        <span className="font-dela text-xs">{p.name}</span>
-                        <span className={`font-mono-code text-[10px] font-bold ${on ? 'text-[#ffe100]' : 'text-[#cec6aa]'}`}>×{p.scoreRate.toFixed(1)}</span>
+                        <span className="font-mplus font-black text-xs">{p.name}</span>
+                        <span className={`font-mono-code text-xs font-bold ${on ? 'text-[#ffe100]' : 'text-[#cec6aa]'}`}>×{p.scoreRate.toFixed(1)}</span>
                       </span>
-                      <span className={`text-[10px] font-bold leading-tight mt-0.5 ${on ? 'text-[#ffdad7]' : 'text-[#cec6aa]'}`}>{p.desc}</span>
+                      <span className={`text-xs font-bold leading-tight mt-0.5 ${on ? 'text-[#ffdad7]' : 'text-[#cec6aa]'}`}>{p.desc}</span>
                     </button>
                   );
                 })}
               </div>
-              <p className="text-[10px] text-[#cec6aa] font-bold">※厳しいほどスコア倍率アップ。IME はオフ（半角英数）にしてください。</p>
+              <p className="text-xs text-[#cec6aa] font-bold">※厳しいほどスコア倍率アップ。IME はオフ（半角英数）にしてください。</p>
             </div>
           </div>
 
           {/* Glossary */}
-          <details className="bg-[#0e0e0e] rounded-xl p-4 shadow-md border border-[#353534] text-xs font-bold group">
+          <details open className="bg-[#0e0e0e] rounded-xl p-4 shadow-md border border-[#353534] text-xs font-bold group">
             <summary className="font-dela text-[#e5e2e1] cursor-pointer flex items-center gap-2">
               <Icon name="menu_book" className="text-[#ffe100]" />
               コール用語集

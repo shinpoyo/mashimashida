@@ -31,17 +31,22 @@ export const NationalBoard: React.FC<{ initialMode?: GameMode; refreshKey?: numb
   }, [mode, period, refreshKey]);
 
   const tab = (active: boolean) =>
-    `px-3 py-1.5 rounded-lg text-xs font-dela cursor-pointer border ${active ? 'bg-[#ffe100] text-[#0e0e0e] border-[#ffe100]' : 'bg-[#0e0e0e] text-[#cec6aa] border-[#353534] hover:text-[#ffffff]'}`;
+    `px-3 py-1.5 rounded-lg text-xs font-mplus font-black cursor-pointer border ${active ? 'bg-[#ffe100] text-[#0e0e0e] border-[#ffe100]' : 'bg-[#0e0e0e] text-[#cec6aa] border-[#353534] hover:text-[#ffffff]'}`;
 
   return (
     <section id="nationalBoard" className="bg-[#1c1b1b] border-2 border-[#ffe100] rounded-xl p-4 sm:p-5 shadow-hard-xl mb-8">
       <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
         <div>
-          <span className="text-[10px] font-mono-code text-[#cec6aa] font-bold block">NATIONAL RANKING</span>
+          <span className="text-xs font-mono-code text-[#cec6aa] font-bold block">NATIONAL RANKING</span>
           <h2 className="font-dela text-xl text-[#ffe100]">全国完飲番付</h2>
         </div>
-        <p className="text-[11px] text-[#cec6aa] font-bold">1人1行（期間内の自己ベスト）・上位50人</p>
+        <p className="text-xs text-[#cec6aa] font-bold">1人1行（期間内の自己ベスト）・上位50人</p>
       </div>
+      {!rankingOptIn() && (
+        <p id="optOutNotice" className="mb-3 px-3 py-2 rounded-lg border-2 border-[#ffe100] bg-[#ffe100]/10 text-sm font-bold text-[#ffe100]">
+          あなたは全国完飲番付に参加していません。参加すると、遊び終わるたびに自動で番付に載ります（常連カードで変更できます）。
+        </p>
+      )}
       <div className="flex flex-wrap gap-2 mb-2" role="tablist" aria-label="食券">
         {MODE_ORDER.map((m) => (
           <button key={m} type="button" role="tab" aria-selected={mode === m} data-board-mode={m} className={tab(mode === m)} onClick={() => setMode(m)}>
@@ -67,7 +72,7 @@ export const NationalBoard: React.FC<{ initialMode?: GameMode; refreshKey?: numb
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[560px]">
             <thead>
-              <tr className="border-b border-[#353534] text-[11px] text-[#cec6aa] font-bold">
+              <tr className="border-b border-[#353534] text-xs text-[#cec6aa] font-bold">
                 <th className="py-2 px-2 w-12">順位</th>
                 <th className="py-2 px-2">常連客</th>
                 <th className="py-2 px-2">スコア</th>
@@ -86,7 +91,7 @@ export const NationalBoard: React.FC<{ initialMode?: GameMode; refreshKey?: numb
                     <td className="py-2.5 px-2 text-[#ffffff]">
                       <span className="mr-1.5" aria-hidden="true">{emojiOf(e.avatar)}</span>
                       {e.name}
-                      {mine && <span className="ml-2 px-1.5 py-0.5 rounded bg-[#ff5ca8] text-white text-[9px] font-dela">YOU</span>}
+                      {mine && <span className="ml-2 px-1.5 py-0.5 rounded bg-[#ff5ca8] text-white text-xs font-mplus font-black">YOU</span>}
                     </td>
                     <td className="py-2.5 px-2 font-mono-code text-[#ffe100]">{e.score}</td>
                     <td className="py-2.5 px-2 text-[#e5e2e1]">{e.rank}</td>
@@ -100,10 +105,8 @@ export const NationalBoard: React.FC<{ initialMode?: GameMode; refreshKey?: numb
           </table>
         </div>
       )}
-      <p className="text-[10px] text-[#979177] font-bold mt-3">
-        {rankingOptIn()
-          ? '遊び終わると、常連カードの名前とアイコン（絵文字）で自動的に登録されます。ギブアップは載りません。期間は日本時間で区切り、週は月曜はじまりです。'
-          : '全国完飲番付への参加はオフになっています（常連カードで変更できます）。'}
+      <p className="text-xs text-[#979177] font-bold mt-3">
+        遊び終わると、常連カードの名前とアイコン（絵文字）で自動的に登録されます。ギブアップは載りません。期間は日本時間で区切り、週は月曜はじまりです。
       </p>
     </section>
   );

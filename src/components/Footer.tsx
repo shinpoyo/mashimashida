@@ -12,9 +12,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="flex flex-col items-center md:items-start">
           <div className="flex items-center gap-2">
             <span className="font-dela text-lg text-[#ffe100]">マシマシ打</span>
-            <span className="font-mono-code text-[11px] text-[#cec6aa] border border-[#4c4732] px-1.5 py-0.5 rounded font-bold">
-              VER 0.3.0
-            </span>
           </div>
           <p className="text-xs text-[#cec6aa] mt-1 text-center md:text-left font-bold font-mplus">
             背脂・ニンニク・カラメ・ヤサイ。タイピング速度で極太麺を啜り尽くせ。
@@ -38,7 +35,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </a>
         </div>
       </div>
-      <div className="max-w-[920px] mx-auto px-4 mt-6 text-[11px] leading-relaxed text-[#979177] font-bold font-mplus">
+      <div className="max-w-[920px] mx-auto px-4 mt-6 text-xs leading-relaxed text-[#979177] font-bold font-mplus">
         <p>
           ※本作は非公式のファンメイド作品であり、実在の店舗・団体とは一切関係ありません。コールの呼び方やルールは店舗ごとに異なります。実際のお店では各店のルールに従いましょう。
         </p>
