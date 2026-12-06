@@ -151,3 +151,9 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in, .animate-serve, .animate-pop, .animate-chef-nod { animation: none; }
 }
+
+/* キーボードで移動したとき、いまどこにいるかを見えるようにする */
+:focus-visible {
+  outline: 3px solid #ffe100;
+  outline-offset: 2px;
+}

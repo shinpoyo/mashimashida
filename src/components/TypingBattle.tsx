@@ -331,6 +331,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
 
   const start = () => {
     clearTimers();
+    confetti.reset();
     const run = ++runId.current;
     g.current = newState();
     // 全国番付のセッションを取りに行く（カウントダウン中に間に合えば、サーバーのシードで出題する）
@@ -400,7 +401,11 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
   };
 
   // 画面を開いたらまずルール説明（intro）。開始ボタンで start()
-  useEffect(() => clearTimers, []);
+  useEffect(() => () => {
+    clearTimers();
+    // 番付などへ移ったら紙吹雪も止める
+    confetti.reset();
+  }, []);
 
   // ---------- 入力 ----------
   const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -519,7 +524,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
         </span>
         <span className="text-[#cec6aa]">
           スコア <b id="hudScore" className="font-mono-code text-base text-[#ffffff]">{s.score}</b>
-          <span className="font-mono-code text-[10px] ml-0.5">×{scoreMult.toFixed(1)}</span>
+          <span className="font-mono-code text-xs ml-0.5">×{scoreMult.toFixed(1)}</span>
         </span>
         <span className="text-[#cec6aa]">
           ミス <b id="hudMiss" className="font-mono-code text-base text-[#ffb3ae]">{s.miss}{rule.maxMisses !== null ? `/${rule.maxMisses}` : ''}</b>
@@ -535,14 +540,14 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
           <button
             type="button"
             onClick={togglePause}
-            className="px-2.5 py-1 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] rounded font-dela text-[11px] cursor-pointer"
+            className="px-2.5 py-1 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] rounded font-mplus font-black text-xs cursor-pointer"
           >
             一時休戦 Esc
           </button>
           <button
             type="button"
             onClick={giveUp}
-            className="px-2.5 py-1 bg-[#970015] hover:bg-[#c0282d] text-[#ffdad7] rounded font-dela text-[11px] cursor-pointer"
+            className="px-2.5 py-1 bg-[#970015] hover:bg-[#c0282d] text-[#ffdad7] rounded font-mplus font-black text-xs cursor-pointer"
           >
             ギブアップ
           </button>
@@ -553,7 +558,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
       <div className="flex items-center gap-3 bg-[#1c1b1b] border-2 border-[#353534] rounded-xl px-3 py-2">
         <div className="flex flex-col items-center shrink-0">
           <ChefPhoto mood={mood} className="w-14 h-14 rounded-full" ringClass="ring-2" />
-          <span className="mt-1 text-[9px] font-dela text-[#ffe100] leading-none">店主</span>
+          <span className="mt-1 text-xs font-mplus font-black text-[#ffe100] leading-none">店主</span>
         </div>
         <div
           key={bubbleKey}
@@ -569,7 +574,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
             </div>
             <div className="w-14 text-center opacity-80">
               <BowlView lv={DEFAULT_LV} seed={999} />
-              <span className="text-[9px] text-[#cec6aa] font-bold leading-none">基準</span>
+              <span className="text-xs text-[#cec6aa] font-bold leading-none">基準</span>
             </div>
           </div>
         ) : (
@@ -609,7 +614,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
           cardState === 'ok' ? 'border-[#ffe100]' : cardState === 'ng' ? 'border-[#970015]' : 'border-[#353534]'
         } ${showCall ? '' : 'invisible'}`}
       >
-        <div className="text-[11px] font-dela text-[#cec6aa]">{cfg.super ? 'この丼になるコールを答えよ（順不同・全マシOK）' : 'あなたのコール'}</div>
+        <div className="text-xs font-mplus font-black text-[#cec6aa]">{cfg.super ? 'この丼になるコールを答えよ（順不同・全マシOK）' : 'あなたのコール'}</div>
         <h1
           id="callDisplay"
           className={`font-dela text-[#ffe100] tracking-wider leading-tight drop-shadow-[2px_3px_0_#000000] break-all mt-1 ${
@@ -659,7 +664,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
           ['提供', `${s.served}/${cfg.lots}杯`, 'text-[#ffb3ae]'],
         ].map(([label, value, color]) => (
           <div key={label as string} className="bg-[#1c1b1b] border border-[#353534] rounded-lg py-2 text-center">
-            <span className="block text-[10px] font-bold text-[#cec6aa]">{label}</span>
+            <span className="block text-xs font-bold text-[#cec6aa]">{label}</span>
             <span className={`font-mono-code text-lg font-black ${color}`}>{value}</span>
           </div>
         ))}
@@ -698,23 +703,23 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
 
       {/* 結果 */}
       {phase === 'over' && result && (
-        <div className="absolute inset-0 z-20 bg-black/85 rounded-2xl flex items-center justify-center p-4 overflow-y-auto">
+        <div className="absolute inset-0 z-20 bg-black/85 rounded-2xl flex p-3 overflow-y-auto">
           <div
             id="resultModal"
-            className={`bg-[#1c1b1b] border-4 rounded-2xl p-5 sm:p-6 max-w-lg w-full shadow-hard-xl text-center ${
+            className={`m-auto bg-[#1c1b1b] border-4 rounded-2xl px-5 py-4 max-w-xl w-full shadow-hard-xl text-center ${
               result.expelled || result.gaveUp ? 'border-[#970015]' : 'border-[#ffe100]'
             }`}
           >
             <div className={`inline-block px-4 py-1.5 font-dela text-sm rounded-full mb-2 shadow ${result.expelled || result.gaveUp ? 'bg-[#970015] text-[#ffdad7]' : 'bg-[#ffe100] text-[#0e0e0e]'}`}>
               {result.expelled ? '強制退店処分' : result.gaveUp ? 'ギブアップ退店' : '★ ロット完走！完飲完食 ★'}
             </div>
-            <div className="text-[11px] text-[#cec6aa] font-bold">食券：{ticket.name} ／ ペナルティ：{rule.name}</div>
-            <div className="text-[11px] text-[#cec6aa] font-bold mt-2">あなたの称号</div>
+            <div className="text-xs text-[#cec6aa] font-bold">食券：{ticket.name} ／ ペナルティ：{rule.name}</div>
+            <div className="text-xs text-[#cec6aa] font-bold mt-2">あなたの称号</div>
             <h2 id="resRank" className={`font-dela text-4xl sm:text-5xl tracking-wider mb-1 drop-shadow-[2px_2px_0_#000] ${result.expelled || result.gaveUp ? 'text-[#ff5555]' : 'text-[#ffe100]'}`}>
               {result.rank}
             </h2>
-            <p className="text-xs text-[#cec6aa] font-bold mb-4">{result.rankComment}</p>
-            <div className="grid grid-cols-3 gap-3 bg-[#0e0e0e] p-4 rounded-xl border border-[#353534] mb-4 text-center">
+            <p className="text-xs text-[#cec6aa] font-bold mb-3">{result.rankComment}</p>
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 bg-[#0e0e0e] px-3 py-2.5 rounded-xl border border-[#353534] mb-3 text-center">
               {[
                 ['スコア', String(result.score), 'text-[#ffe100]'],
                 ['打鍵/秒', result.kps.toFixed(2), 'text-[#ffffff]'],
@@ -724,21 +729,21 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
                 ['最速コール', result.fastestMs !== null ? `${(result.fastestMs / 1000).toFixed(2)}秒` : '-', 'text-[#ffe100]'],
               ].map(([label, value, color]) => (
                 <div key={label}>
-                  <span className="text-[10px] text-[#cec6aa] block font-bold">{label}</span>
-                  <span className={`font-mono-code text-xl font-black ${color}`}>{value}</span>
+                  <span className="text-xs text-[#cec6aa] block font-bold">{label}</span>
+                  <span className={`font-mono-code text-lg font-black ${color}`}>{value}</span>
                 </div>
               ))}
             </div>
-            {result.isBest && <div className="mb-4 py-1.5 bg-[#ffe100] text-[#0e0e0e] font-dela rounded">🏆 自己ベスト更新！</div>}
+            {result.isBest && <div className="mb-3 py-1 bg-[#ffe100] text-[#0e0e0e] font-dela rounded">🏆 自己ベスト更新！</div>}
             <RankLine state={rankState} name={player.name} />
             <div className="flex flex-col sm:flex-row gap-3">
-              <button type="button" onClick={start} className="flex-1 py-3.5 px-4 bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-dela text-sm rounded-xl shadow-hard-lg cursor-pointer">
+              <button type="button" onClick={start} className="flex-1 py-3 px-4 bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-dela text-sm rounded-xl shadow-hard-lg cursor-pointer">
                 もう一杯（Space）
               </button>
-              <button type="button" onClick={onShowBoard} className="py-3.5 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer">
+              <button type="button" onClick={onShowBoard} className="py-3 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer">
                 完飲番付へ（Enter）
               </button>
-              <button type="button" onClick={onQuit} className="py-3.5 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer">
+              <button type="button" onClick={onQuit} className="py-3 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer">
                 食券売場（Esc）
               </button>
             </div>
@@ -760,7 +765,7 @@ const RankLine: React.FC<{ state: RankState; name: string }> = ({ state, name })
     : state.status === 'error' ? `全国完飲番付に登録できませんでした：${state.message}`
     : null;
   return (
-    <div id="rankLine" className="mb-4 px-3 py-2 rounded-lg bg-[#0e0e0e] border border-[#353534] text-xs font-bold text-[#cec6aa]">
+    <div id="rankLine" className="mb-3 px-3 py-1.5 rounded-lg bg-[#0e0e0e] border border-[#353534] text-xs font-bold text-[#cec6aa]">
       {text ?? (
         state.status === 'done' && (
           <>

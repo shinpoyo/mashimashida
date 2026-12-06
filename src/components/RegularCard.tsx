@@ -78,13 +78,13 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
           <div className="flex items-center gap-4 min-w-0">
             <div className="relative">
               <PlayerAvatar avatar={userStats.avatar} size={80} />
-              <span className="absolute -top-1 -right-2 bg-[#ffe100] text-[#0e0e0e] text-[10px] font-dela px-1.5 py-0.5 rounded shadow">
+              <span className="absolute -top-1 -right-2 bg-[#ffe100] text-[#0e0e0e] text-xs font-mplus font-black px-1.5 py-0.5 rounded shadow">
                 LV.{1 + Math.floor(userStats.bowlsCleared / 3)}
               </span>
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-mono-code bg-[#0e0e0e] text-[#ffe100] px-2 py-0.5 rounded font-bold border border-[#ffe100]">
+                <span className="text-xs font-mono-code bg-[#0e0e0e] text-[#ffe100] px-2 py-0.5 rounded font-bold border border-[#ffe100]">
                   {userStats.title}
                 </span>
                 <span className="text-xs text-[#cec6aa] font-bold">マシマシ打 常連客</span>
@@ -104,7 +104,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                 soundManager.uiClick();
                 setEditingProfile((v) => !v);
               }}
-              className="py-2.5 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-xs rounded-xl cursor-pointer flex items-center gap-1.5 border border-[#353534]"
+              className="py-2.5 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-mplus font-black text-xs rounded-xl cursor-pointer flex items-center gap-1.5 border border-[#353534]"
             >
               <Icon name="edit" className="text-sm" />
               {editingProfile ? '編集を閉じる' : '名前・アイコンを変える'}
@@ -112,7 +112,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
             <button
               type="button"
               onClick={handleCopyProfile}
-              className="py-2.5 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-xs rounded-xl cursor-pointer flex items-center gap-1.5 border border-[#353534]"
+              className="py-2.5 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-mplus font-black text-xs rounded-xl cursor-pointer flex items-center gap-1.5 border border-[#353534]"
             >
               <Icon name={copied ? 'done' : 'content_copy'} className="text-sm" />
               {copied ? 'コピーしました' : '戦績をコピー'}
@@ -120,7 +120,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
             <button
               type="button"
               onClick={() => onNavigate('ticket-vending')}
-              className="py-2.5 px-5 bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-dela text-xs rounded-xl shadow-hard-sm cursor-pointer flex items-center gap-1.5"
+              className="py-2.5 px-5 bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-mplus font-black text-xs rounded-xl shadow-hard-sm cursor-pointer flex items-center gap-1.5"
             >
               <Icon name="confirmation_number" className="text-sm" />
               食券を買いに行く
@@ -146,9 +146,9 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                 }}
                 className="w-full bg-[#0e0e0e] border-2 border-[#4c4732] focus:border-[#ffe100] rounded-lg px-3 py-2 text-[#ffe100] font-dela text-sm outline-none"
               />
-              <p className="mt-1.5 text-[11px] text-[#cec6aa] font-bold">あなたはお店に通う常連客です。店主（写真の人）とは別人です。</p>
+              <p className="mt-1.5 text-xs text-[#cec6aa] font-bold">あなたはお店に通う常連客です。店主（写真の人）とは別人です。</p>
               {RANKING_ENABLED && (
-                <label className="mt-3 flex items-start gap-2 text-[11px] text-[#cec6aa] font-bold cursor-pointer">
+                <label className="mt-3 flex items-start gap-2 text-xs text-[#cec6aa] font-bold cursor-pointer">
                   <input
                     id="rankingOptIn"
                     type="checkbox"
@@ -191,17 +191,17 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                 })}
               </div>
               <div className="mt-3 flex items-center gap-2 flex-wrap">
-                <label className="py-2 px-3 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-xs rounded-lg cursor-pointer border border-[#353534] inline-flex items-center gap-1.5">
+                <label className="py-2 px-3 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-mplus font-black text-xs rounded-lg cursor-pointer border border-[#353534] inline-flex items-center gap-1.5">
                   <Icon name="upload" className="text-sm" />
                   画像をアップロード
                   <input id="avatarUpload" type="file" accept="image/*" className="sr-only" onChange={handleUpload} />
                 </label>
                 {userStats.avatar.kind === 'image' && (
-                  <span className="text-[11px] text-[#ffb3ae] font-bold">アップロードした画像を使用中</span>
+                  <span className="text-xs text-[#ffb3ae] font-bold">アップロードした画像を使用中</span>
                 )}
               </div>
-              {avatarError && <p className="mt-2 text-[11px] text-[#ff5555] font-bold">{avatarError}</p>}
-              <p className="mt-2 text-[11px] text-[#cec6aa] font-bold">画像は 128px に縮めて、この端末の中だけに保存します（どこにも送信しません）。</p>
+              {avatarError && <p className="mt-2 text-xs text-[#ff5555] font-bold">{avatarError}</p>}
+              <p className="mt-2 text-xs text-[#cec6aa] font-bold">画像は 128px に縮めて、この端末の中だけに保存します（どこにも送信しません）。</p>
             </div>
           </div>
         )}
@@ -210,35 +210,35 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
       {/* Stats Summary Matrix */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         <div className="bg-[#1c1b1b] border-2 border-[#353534] rounded-xl p-4 shadow-hard-sm text-center">
-          <span className="text-[10px] text-[#cec6aa] block font-bold">生涯最高打鍵速度</span>
+          <span className="text-xs text-[#cec6aa] block font-bold">生涯最高打鍵速度</span>
           <span className="font-mono-code text-2xl sm:text-3xl font-black text-[#ffe100]">
             {userStats.maxWpm}
           </span>
-          <span className="text-[10px] text-[#cec6aa] block font-mono-code font-bold">WPM</span>
+          <span className="text-xs text-[#cec6aa] block font-mono-code font-bold">WPM</span>
         </div>
 
         <div className="bg-[#1c1b1b] border-2 border-[#353534] rounded-xl p-4 shadow-hard-sm text-center">
-          <span className="text-[10px] text-[#cec6aa] block font-bold">平均打鍵正確率</span>
+          <span className="text-xs text-[#cec6aa] block font-bold">平均打鍵正確率</span>
           <span className="font-mono-code text-2xl sm:text-3xl font-black text-[#ffffff]">
             {userStats.accuracyAvg}%
           </span>
-          <span className="text-[10px] text-[#cec6aa] block font-mono-code font-bold">ACCURACY</span>
+          <span className="text-xs text-[#cec6aa] block font-mono-code font-bold">ACCURACY</span>
         </div>
 
         <div className="bg-[#1c1b1b] border-2 border-[#353534] rounded-xl p-4 shadow-hard-sm text-center">
-          <span className="text-[10px] text-[#cec6aa] block font-bold">通算打鍵総数</span>
+          <span className="text-xs text-[#cec6aa] block font-bold">通算打鍵総数</span>
           <span className="font-mono-code text-2xl sm:text-3xl font-black text-[#ffb3ae]">
             {userStats.lifetimeKeystrokes.toLocaleString()}
           </span>
-          <span className="text-[10px] text-[#cec6aa] block font-mono-code font-bold">STROKES</span>
+          <span className="text-xs text-[#cec6aa] block font-mono-code font-bold">STROKES</span>
         </div>
 
         <div className="bg-[#1c1b1b] border-2 border-[#353534] rounded-xl p-4 shadow-hard-sm text-center">
-          <span className="text-[10px] text-[#cec6aa] block font-bold">ノーミス完飲回数</span>
+          <span className="text-xs text-[#cec6aa] block font-bold">ノーミス完飲回数</span>
           <span className="font-mono-code text-2xl sm:text-3xl font-black text-[#ffe100]">
             {userStats.perfectClears}
           </span>
-          <span className="text-[10px] text-[#cec6aa] block font-mono-code font-bold">PERFECTS</span>
+          <span className="text-xs text-[#cec6aa] block font-mono-code font-bold">PERFECTS</span>
         </div>
       </div>
 
@@ -257,7 +257,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
               if (isEditingCall) handleSaveCall();
               else setIsEditingCall(true);
             }}
-            className="px-3 py-1 bg-[#2a2a2a] hover:bg-[#353534] text-[#ffe100] text-xs font-dela rounded cursor-pointer border border-[#353534]"
+            className="px-3 py-1 bg-[#2a2a2a] hover:bg-[#353534] text-[#ffe100] text-xs font-mplus font-black rounded cursor-pointer border border-[#353534]"
           >
             {isEditingCall ? '保存する' : '編集する'}
           </button>
@@ -274,7 +274,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
             <button
               type="button"
               onClick={handleSaveCall}
-              className="px-4 py-2 bg-[#ffe100] text-[#0e0e0e] font-dela text-xs rounded-lg cursor-pointer"
+              className="px-4 py-2 bg-[#ffe100] text-[#0e0e0e] font-mplus font-black text-xs rounded-lg cursor-pointer"
             >
               確定
             </button>
@@ -282,7 +282,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
         ) : (
           <div className="bg-[#0e0e0e] p-4 rounded-xl border border-[#353534] flex items-center justify-between">
             <div className="flex flex-col">
-              <span className="text-[10px] text-[#cec6aa] font-bold">登録済みコール</span>
+              <span className="text-xs text-[#cec6aa] font-bold">登録済みコール</span>
               <span className="font-dela text-lg sm:text-xl text-[#ffe100] tracking-wider mt-0.5">
                 {favoriteCall}
               </span>
@@ -324,16 +324,16 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className={`font-dela text-xs ${badge.unlocked ? 'text-[#ffffff]' : 'text-[#cec6aa]'}`}>
+                  <span className={`font-mplus font-black text-xs ${badge.unlocked ? 'text-[#ffffff]' : 'text-[#cec6aa]'}`}>
                     {badge.name}
                   </span>
                   {badge.unlocked && (
-                    <span className="text-[9px] font-mono-code text-[#ffe100] bg-[#0e0e0e] px-1 rounded border border-[#ffe100]">
+                    <span className="text-xs font-mono-code text-[#ffe100] bg-[#0e0e0e] px-1 rounded border border-[#ffe100]">
                       GET
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#cec6aa] font-bold mt-1 leading-tight">
+                <p className="text-xs text-[#cec6aa] font-bold mt-1 leading-tight">
                   {badge.desc}
                 </p>
               </div>
@@ -362,7 +362,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
             >
               <div className="flex items-center gap-3">
                 <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-dela ${
+                  className={`px-2 py-0.5 rounded text-xs font-mplus font-black ${
                     game.cleared ? 'bg-[#ffe100] text-[#0e0e0e]' : 'bg-[#970015] text-[#ffdad7]'
                   }`}
                 >
@@ -371,7 +371,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                 <span className="text-[#ffffff]">
                   {TICKET_CONFIGS[game.mode]?.name ?? game.mode}
                 </span>
-                <span className="text-[11px] text-[#cec6aa] font-mono-code">{game.date}</span>
+                <span className="text-xs text-[#cec6aa] font-mono-code">{game.date}</span>
               </div>
 
               <div className="flex items-center gap-4 font-mono-code">

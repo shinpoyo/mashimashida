@@ -35,13 +35,13 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
       {/* Top Banner */}
       <div className="bg-[#1c1b1b] border-2 border-[#353534] rounded-xl p-5 shadow-xl mb-6 flex items-center gap-4">
         <div className="w-14 h-14 rounded-full bg-[#ffe100] text-[#0e0e0e] flex flex-col items-center justify-center font-dela shadow-hard-sm shrink-0">
-          <Icon name="military_tech" className="text-xl" />
-          <span className="text-[9px] font-mono-code font-bold">EST.2024</span>
+          <Icon name="military_tech" className="text-2xl" />
         </div>
         <div>
-          <span className="text-[10px] font-mono-code text-[#cec6aa] font-bold block">THIS DEVICE RANKING</span>
           <h1 className="font-dela text-2xl sm:text-3xl text-[#ffe100] tracking-wider leading-tight">完飲番付</h1>
-          <p className="text-xs text-[#cec6aa] font-bold mt-1">打鍵の遅滞は即・ロット乱し。あなたが叩き出した記録板（この端末に保存）。</p>
+          <p className="text-xs text-[#cec6aa] font-bold mt-1">
+            {RANKING_ENABLED ? '全国の常連と競う「全国完飲番付」と、あなたの記録（この端末に保存）。' : 'あなたが叩き出した記録（この端末に保存）。'}
+          </p>
         </div>
       </div>
 
@@ -55,7 +55,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
         >
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex-1">
-              <span className="text-[10px] text-[#cec6aa] font-bold block">
+              <span className="text-xs text-[#cec6aa] font-bold block">
                 直近の一杯：{TICKET_CONFIGS[lastResult.mode].name} ／ ペナルティ「{PENALTY_BY_ID[lastResult.penalty].name}」
               </span>
               <h2 className={`font-dela text-4xl tracking-wider drop-shadow-[2px_2px_0_#000] ${lastResult.expelled || lastResult.gaveUp ? 'text-[#ff5555]' : 'text-[#ffe100]'}`}>
@@ -77,7 +77,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
               ['提供', `${lastResult.lotsServed}/${lastResult.lots}杯`, 'text-[#ffe100]'],
             ].map(([label, value, color]) => (
               <div key={label} className="bg-[#0e0e0e] p-2.5 rounded-lg text-center border border-[#353534]">
-                <span className="text-[9px] text-[#cec6aa] block font-bold">{label}</span>
+                <span className="text-xs text-[#cec6aa] block font-bold">{label}</span>
                 <span className={`font-mono-code text-lg font-black ${color}`}>{value}</span>
               </div>
             ))}
@@ -86,10 +86,10 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
             <button type="button" onClick={onPlayAgain} className="flex-1 py-3 bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-dela text-sm rounded-xl shadow-hard cursor-pointer">
               同じ食券でもう一杯
             </button>
-            <button type="button" onClick={handleShareX} className="py-3 px-5 bg-[#0e0e0e] border border-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer hover:bg-[#2a2a2a]">
+            <button type="button" onClick={handleShareX} className="py-3 px-5 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer border border-[#353534]">
               𝕏 で戦績咆哮
             </button>
-            <button type="button" onClick={onBackToShop} className="py-3 px-5 bg-[#2a2a2a] text-[#cec6aa] font-dela text-sm rounded-xl cursor-pointer hover:bg-[#353534]">
+            <button type="button" onClick={onBackToShop} className="py-3 px-5 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer border border-[#353534]">
               食券売場へ
             </button>
           </div>
@@ -98,12 +98,18 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
 
       {RANKING_ENABLED && <NationalBoard initialMode={lastResult?.mode} />}
 
+      {/* ここから下は、この端末に保存された自分の記録 */}
+      <div className="flex items-end justify-between gap-2 mb-3 border-b-2 border-[#353534] pb-2">
+        <h2 className="font-dela text-xl text-[#e5e2e1]">あなたの記録</h2>
+        <span className="text-xs text-[#cec6aa] font-bold">この端末のブラウザに保存</span>
+      </div>
+
       {/* USER SUMMARY */}
       <div className="bg-[#201f1f] border-2 border-[#4c4732] rounded-xl p-4 sm:p-5 shadow-xl mb-8 flex flex-col lg:flex-row items-center justify-between gap-5">
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <PlayerAvatar avatar={userStats.avatar} size={52} />
           <div>
-            <span className="text-[10px] text-[#cec6aa] font-bold block">{userStats.playerName} の格付け</span>
+            <span className="text-xs text-[#cec6aa] font-bold block">{userStats.playerName} の格付け</span>
             <h2 className="font-dela text-xl text-[#ffe100]">{userStats.title}</h2>
             <div className="text-xs font-mono-code text-[#cec6aa] font-bold mt-0.5">
               ロット通算: <strong className="text-[#ffffff]">{userStats.bowlsCleared}杯完飲</strong> / 撃沈 {userStats.strikesCount}回
@@ -118,9 +124,9 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
             ['撃沈率', `${strikeRate}%`, 'RATE', 'text-[#ffb4ab]'],
           ].map(([label, value, unit, color]) => (
             <div key={label} className="bg-[#0e0e0e] p-2.5 rounded-lg text-center border border-[#353534]">
-              <span className="text-[9px] text-[#cec6aa] block font-bold">{label}</span>
+              <span className="text-xs text-[#cec6aa] block font-bold">{label}</span>
               <span className={`font-mono-code text-base sm:text-lg font-black ${color}`}>{value}</span>
-              <span className="text-[9px] text-[#cec6aa] block font-mono-code">{unit}</span>
+              <span className="text-xs text-[#cec6aa] block font-mono-code">{unit}</span>
             </div>
           ))}
         </div>
@@ -134,7 +140,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
         </h2>
         <span className="text-xs font-mono-code text-[#cec6aa] font-bold">PERSONAL BEST</span>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="bestTable">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8" id="bestTable">
         {MODE_ORDER.map((m) => {
           const best = userStats.bestScores[m];
           const t = TICKET_CONFIGS[m];
@@ -144,13 +150,13 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
               key={m}
               className={`bg-[#1c1b1b] border-2 rounded-xl p-4 shadow-hard-lg ${highlight ? 'border-[#ffe100]' : 'border-[#353534]'}`}
             >
-              <span className="font-dela text-xs text-[#cec6aa]">{t.badge}</span>
+              <span className="font-mplus font-black text-xs text-[#cec6aa]">{t.badge}</span>
               <h3 className={`font-dela text-lg ${t.tone === 'red' || t.tone === 'black' ? 'text-[#ffb4ab]' : 'text-[#ffffff]'}`}>{t.name}</h3>
               <div className="mt-3 bg-[#0e0e0e] rounded-lg p-3 border border-[#353534]">
-                <span className="text-[10px] text-[#cec6aa] font-bold block">自己ベスト</span>
+                <span className="text-xs text-[#cec6aa] font-bold block">自己ベスト</span>
                 <span className="font-mono-code text-2xl font-black text-[#ffe100]">{best ? best.score : '-'}</span>
-                <span className="block text-xs font-dela text-[#e5e2e1] mt-1">{best ? best.rank : '未挑戦'}</span>
-                {best && <span className="block text-[10px] font-mono-code text-[#cec6aa] mt-0.5">{best.date}</span>}
+                <span className="block text-xs font-mplus font-black text-[#e5e2e1] mt-1">{best ? best.rank : '未挑戦'}</span>
+                {best && <span className="block text-xs font-mono-code text-[#cec6aa] mt-0.5">{best.date}</span>}
               </div>
             </div>
           );
@@ -166,7 +172,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[600px]">
               <thead>
-                <tr className="border-b border-[#353534] text-[11px] text-[#cec6aa] font-bold">
+                <tr className="border-b border-[#353534] text-xs text-[#cec6aa] font-bold">
                   <th className="py-2 px-2">日時</th>
                   <th className="py-2 px-2">食券</th>
                   <th className="py-2 px-2">称号</th>
@@ -186,7 +192,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
                     <td className="py-2.5 px-2 font-mono-code">{h.wpm}</td>
                     <td className="py-2.5 px-2 font-mono-code">{h.accuracy}%</td>
                     <td className="py-2.5 px-2">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-dela ${h.cleared ? 'bg-[#ffe100] text-[#0e0e0e]' : 'bg-[#970015] text-[#ffdad7]'}`}>
+                      <span className={`px-2 py-0.5 rounded text-xs font-mplus font-black ${h.cleared ? 'bg-[#ffe100] text-[#0e0e0e]' : 'bg-[#970015] text-[#ffdad7]'}`}>
                         {h.cleared ? '完飲' : h.time}
                       </span>
                     </td>

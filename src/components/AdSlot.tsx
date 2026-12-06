@@ -41,7 +41,7 @@ export const AdSlot: React.FC<{ className?: string }> = ({ className = '' }) => 
   if (!ADS_ENABLED) return null;
   return (
     <aside aria-label="広告" className={`w-full ${className}`}>
-      <p className="text-[10px] font-bold text-[#979177] tracking-widest mb-1 font-mplus">広告</p>
+      <p className="text-xs font-bold text-[#979177] tracking-widest mb-1 font-mplus">広告</p>
       <ins
         ref={insRef}
         className="adsbygoogle block w-full min-h-[100px]"

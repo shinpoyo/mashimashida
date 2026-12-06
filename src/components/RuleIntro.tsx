@@ -58,7 +58,7 @@ export const RuleIntro: React.FC<RuleIntroProps> = ({ eyebrow, title, chefLine, 
       <div className="flex items-center gap-3">
         <ChefPhoto mood="normal" className="w-14 h-14 rounded-full" ringClass="ring-2" />
         <div className="min-w-0">
-          <span className="text-[10px] font-mono-code font-bold text-[#cec6aa] tracking-widest">{eyebrow}</span>
+          <span className="text-xs font-mono-code font-bold text-[#cec6aa] tracking-widest">{eyebrow}</span>
           <h1 className="font-dela text-2xl sm:text-3xl text-[#ffe100] leading-tight drop-shadow-[2px_2px_0_#000]">{title}</h1>
           <p className="text-xs sm:text-sm font-bold text-[#e5e2e1]">店主「{chefLine}」</p>
         </div>
@@ -90,12 +90,12 @@ export const RuleIntro: React.FC<RuleIntroProps> = ({ eyebrow, title, chefLine, 
           <ol className="flex flex-col gap-2">
             {steps.map((step, i) => (
               <li key={i} className="flex gap-2.5 items-start">
-                <span className="shrink-0 w-6 h-6 rounded bg-[#ffe100] text-[#0e0e0e] font-dela text-xs flex items-center justify-center">{i + 1}</span>
+                <span className="shrink-0 w-6 h-6 rounded bg-[#ffe100] text-[#0e0e0e] font-mplus font-black text-xs flex items-center justify-center">{i + 1}</span>
                 <span className="text-[13px] font-bold text-[#e5e2e1] leading-relaxed">{step}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-3 text-[11px] font-bold text-[#cec6aa]">
+          <p className="mt-3 text-xs font-bold text-[#cec6aa]">
             ※IME はオフ（半角英数）に。ローマ字は shi/si・tsu/tu・nn/n などの表記ゆれに対応しています。
           </p>
         </div>
@@ -109,10 +109,10 @@ export const RuleIntro: React.FC<RuleIntroProps> = ({ eyebrow, title, chefLine, 
           <dl className="flex flex-col divide-y divide-[#2a2a2a]">
             {rows.map((r) => (
               <div key={r.label} className="py-2 grid grid-cols-[5.5rem_1fr] gap-2 items-baseline">
-                <dt className="text-[11px] font-bold text-[#cec6aa]">{r.label}</dt>
+                <dt className="text-xs font-bold text-[#cec6aa]">{r.label}</dt>
                 <dd className="min-w-0">
                   <span className={`font-dela text-[13px] ${r.tone === 'warn' ? 'text-[#ffb4ab]' : 'text-[#ffe100]'}`}>{r.value}</span>
-                  {r.note && <span className="block text-[11px] font-bold text-[#cec6aa] leading-snug">{r.note}</span>}
+                  {r.note && <span className="block text-xs font-bold text-[#cec6aa] leading-snug">{r.note}</span>}
                 </dd>
               </div>
             ))}
