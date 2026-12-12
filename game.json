@@ -1,0 +1,12 @@
+{
+  "id": "mashimashida",
+  "name": "マシマシ打",
+  "install": "bun install --frozen-lockfile",
+  "test": "bun run lint && bun run test",
+  "build": "bun run build",
+  "output": "dist",
+  "env": {
+    "SITE_URL": "https://shinpoyo.com/mashimashida/",
+    "VITE_RANKING_API": "https://api.shinpoyo.com"
+  }
+}

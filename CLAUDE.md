@@ -13,8 +13,13 @@
 - `worker/`：サイト全体で使う API（api.shinpoyo.com、遊ばれた回数など）。Cloudflare Workers
 
 ## 公開
+- ゲームの元のコード・変更の履歴・作業履歴は、このリポジトリに置く。サイトのリポジトリ（`shinpoyo/shinpoyo.github.io`）には、書き出したファイルだけが置かれる
+- `main` に入ると `.github/workflows/deliver.yml` が、テスト → 書き出し → サイトの `mashimashida/` にコミット、まで自動で行い、https://shinpoyo.com/mashimashida/ に公開される（中身はサイト側の `deliver-game.yml`）。サイト側を手で直す必要はない
+- 書き出し方は直下の `game.json`（install・test・build・output・files・env）
+- プルリクエストでも同じワークフローがテストと書き出しを確かめる（サイトには届けない）
+- 手元での確かめ方：サイトのリポジトリを横に置き、`python3 ../shinpoyo.github.io/_tools/deliver_game.py . --test --no-place`
+- サイトに届けるには、このリポジトリの秘密の値 `SITE_DEPLOY_KEY`（サイトに書き込める鍵）が要る。ないときは、テストと書き出しだけして終わる
 - `.github/workflows/ci.yml`：プルリクエストで lint・テスト・ビルド
-- `.github/workflows/deploy-pages.yml`：`main` に入るとゲームを GitHub Pages に公開する
 - `.github/workflows/deploy-worker.yml`：`worker/` を Cloudflare に公開する。サイト側の「遊ばれた回数順の並べ替え」がこの API を使うので、`worker/` を変えるときはサイト側への影響も確かめる
 - セーブのキー `jiro_sound_muted` などは公開済みなので名前を変えない
 
