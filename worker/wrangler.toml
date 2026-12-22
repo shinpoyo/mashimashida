@@ -22,3 +22,5 @@ crons = ["17 3 * * *"]
 
 [vars]
 ALLOWED_ORIGINS = "https://shinpoyo.com,https://shinpoyo.github.io"
+# ローカル開発（wrangler dev）で localhost を許可したいときは .dev.vars に ALLOW_LOCALHOST = "true" を書く
+# /v1/plays の作品 ID を固定リストで絞る場合は ALLOWED_GAMES = "mashimashida,..." を設定する

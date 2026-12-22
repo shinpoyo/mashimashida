@@ -5,7 +5,7 @@ import { Typer } from '../src/engine/romaji';
 import { replayGame, lotLimitMs, ReplayError, type LotLog } from '../src/engine/replay';
 import { lotScore } from '../src/engine/scoring';
 import { PENALTY_BY_ID } from '../src/data/shop';
-import { implausible, periodKeys } from '../worker/src/index';
+import worker, { implausible, periodKeys, normalizeIp, type Env } from '../worker/src/index';
 import { hasNgWord, cleanName } from '../worker/src/ngwords';
 
 /** お手本どおりに打つ記録を作る（gap ミリ秒ごと、最初の1打は first ミリ秒） */
@@ -92,11 +92,14 @@ describe('記録からの採点（replayGame）', () => {
     expect(() => replayGame(cfg, PENALTY_BY_ID.break1, calls, lots)).toThrow(ReplayError);
   });
 
-  test('ロット数が足りない記録・null 要素などの不正形式は ReplayError', () => {
+  test('ロット数が足りない記録・null 要素・過剰な打鍵数は ReplayError', () => {
     const lots = calls.slice(0, 4).map((c) => perfectLot(c));
     expect(() => replayGame(cfg, PENALTY_BY_ID.none, calls, lots)).toThrow(ReplayError);
     expect(() => replayGame(cfg, PENALTY_BY_ID.none, calls, [null as unknown as LotLog])).toThrow(ReplayError);
     expect(() => replayGame(cfg, PENALTY_BY_ID.none, calls, ['bad' as unknown as LotLog])).toThrow(ReplayError);
+    const spamK = 'q'.repeat(300);
+    const spamT = [...spamK].map((_, i) => 100 + i * 5);
+    expect(() => replayGame(cfg, PENALTY_BY_ID.none, calls, [{ k: spamK, t: spamT }], { gaveUp: true })).toThrow(ReplayError);
   });
 });
 
@@ -109,7 +112,7 @@ describe('サーバーの検査', () => {
     const r = replayGame(cfg, PENALTY_BY_ID.none, calls, lots);
     expect(implausible(lots, r.keys, r.typingMs, r.typingMs + 15000)).toBeNull();
   });
-  test('速すぎる・間隔が機械的・反応が早すぎる・実時間が足りない', () => {
+  test('速すぎる・間隔が機械的・反応が早すぎる・実時間が足りない・短時間異常速度', () => {
     const fast = calls.map((c) => perfectLot(c, 20, 400));
     const r1 = replayGame(cfg, PENALTY_BY_ID.none, calls, fast);
     expect(implausible(fast, r1.keys, r1.typingMs, 999999)).not.toBeNull();
@@ -119,6 +122,109 @@ describe('サーバーの検査', () => {
     const ok = calls.map((c) => perfectLot(c, 140, 450));
     const r3 = replayGame(cfg, PENALTY_BY_ID.none, calls, ok);
     expect(implausible(ok, r3.keys, r3.typingMs, 3000)).toBe('wall');
+    // 1ロット目で即退店した正規プレイヤーは通信遅延で wall 誤検知されない
+    expect(implausible([{ k: 'qqqqq', t: [400, 550, 700, 850, 1000] }], 0, 1000, 1200)).toBeNull();
+    // 少数打鍵でも非現実的な高 KPS（または 0ms）は弾く
+    expect(implausible([{ k: 'yasai', t: [100, 120, 140, 160, 180] }], 5, 80, 5000)).toBe('speed');
+  });
+  test('IPv6 の /64 正規化と IPv4 射影アドレス', () => {
+    expect(normalizeIp('203.0.113.5')).toBe('203.0.113.5');
+    expect(normalizeIp('::ffff:203.0.113.5')).toBe('203.0.113.5');
+    expect(normalizeIp('2001:db8:1:2::1')).toBe(normalizeIp('2001:0db8:0001:0002:aaaa:bbbb:cccc:dddd'));
+    expect(normalizeIp('2001:db8:1:2::1')).toBe('2001:0db8:0001:0002/64');
+  });
+  test('Worker API のセキュリティ検証（Content-Type・penalty・サイズ上限・Origin・管理 API）', async () => {
+    const rateCounts = new Map<string, number>();
+    const fakeDb = {
+      prepare(sql: string) {
+        return {
+          bind(...args: unknown[]) {
+            return {
+              async first<T>() {
+                if (sql.includes('INTO rate')) {
+                  const key = String(args[0]);
+                  const next = (rateCounts.get(key) ?? 0) + 1;
+                  rateCounts.set(key, next);
+                  return { count: next } as T;
+                }
+                return null;
+              },
+              async run() { return { meta: { changes: 1 } }; },
+              async all() { return { results: [] }; },
+            };
+          },
+        };
+      },
+      async batch() { return []; },
+    } as unknown as D1Database;
+    const env: Env = {
+      DB: fakeDb,
+      ALLOWED_ORIGINS: 'https://shinpoyo.com',
+      ADMIN_TOKEN: 'secret-admin-token-1234',
+      IP_SALT: 'test-salt',
+    };
+    const ctx = { waitUntil() {} } as unknown as ExecutionContext;
+
+    // text/plain 単純リクエストは 415 で拒否
+    const resPlain = await worker.fetch(
+      new Request('https://api.shinpoyo.com/v1/session', {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain', origin: 'https://evil.example' },
+        body: JSON.stringify({ mode: 'easy', penalty: 'none' }),
+      }),
+      env,
+      ctx,
+    );
+    expect(resPlain.status).toBe(415);
+    expect(resPlain.headers.get('x-content-type-options')).toBe('nosniff');
+
+    // プロトタイプ名（toString）は 400 で拒否
+    const resProto = await worker.fetch(
+      new Request('https://api.shinpoyo.com/v1/session', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mode: 'easy', penalty: 'toString' }),
+      }),
+      env,
+      ctx,
+    );
+    expect(resProto.status).toBe(400);
+
+    // 64KB 超ペイロードは 413 で拒否
+    const resLarge = await worker.fetch(
+      new Request('https://api.shinpoyo.com/v1/session', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mode: 'easy', penalty: 'none', pad: 'a'.repeat(70000) }),
+      }),
+      env,
+      ctx,
+    );
+    expect(resLarge.status).toBe(413);
+
+    // 本番設定（ALLOW_LOCALHOST 未設定）では localhost からの /v1/plays も 403
+    const resPlayLocal = await worker.fetch(
+      new Request('https://api.shinpoyo.com/v1/plays', {
+        method: 'POST',
+        headers: { origin: 'http://localhost:3000' },
+        body: JSON.stringify({ game: 'mashimashida' }),
+      }),
+      env,
+      ctx,
+    );
+    expect(resPlayLocal.status).toBe(403);
+
+    // 管理 API は Bearer なしの生トークンを拒否し、CORS も付けない
+    const resAdminRaw = await worker.fetch(
+      new Request('https://api.shinpoyo.com/v1/admin/recent', {
+        method: 'GET',
+        headers: { authorization: 'secret-admin-token-1234', origin: 'https://shinpoyo.com' },
+      }),
+      env,
+      ctx,
+    );
+    expect(resAdminRaw.status).toBe(401);
+    expect(resAdminRaw.headers.get('access-control-allow-origin')).toBeNull();
   });
   test('日本時間の区切り（週は月曜はじまり）', () => {
     // 2026-10-11 (日) 15:30 UTC = 2026-10-12 (月) 00:30 JST
