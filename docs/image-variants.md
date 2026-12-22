@@ -3,19 +3,17 @@
 ラーメン写真を状況に合わせて変える計画のメモ。
 ①（食券ごと）は実装済み。②（お題ごと）は **保留**（不採用ではない。あとで検討し直すために残す）。
 
-## ① 食券ごとの写真（実装済み・2026-10-11）
+## ① 食券ごとの写真（実装済み・2026-10-11、2026-12-22 差し替え）
 
 | 食券 | ファイル | 内容 |
 |---|---|---|
-| 小ラーメン | `src/assets/images/tickets/easy.jpg` | ヤサイの山を 0.72 倍に縮める |
-| 大ラーメン | `src/assets/images/tickets/normal.jpg` | 元写真そのまま |
-| 全マシマシ | `src/assets/images/tickets/hard.jpg` | ヤサイの山を 1.45 倍に伸ばす |
-| 超ハード | `src/assets/images/tickets/super.jpg` | 1.25 倍＋暗めのトーン |
+| 小ラーメン | `src/assets/images/tickets/easy.jpg` | 元写真をベースにヤサイ・ニンニク・アブラを控えめにした写真（元ファイル：`assets-src/ramen_easy.jpg`） |
+| 大ラーメン | `src/assets/images/tickets/normal.jpg` | 元写真そのまま（`assets-src/ramen_original.jpg`） |
+| 全マシマシ | `src/assets/images/tickets/hard.jpg` | 元写真をベースにヤサイ・ニンニク・アブラ・豚を増量した写真（元ファイル：`assets-src/ramen_hard.jpg`） |
+| 超ハード | `src/assets/images/tickets/super.jpg` | 1.25 倍＋暗めのトーン（現在モード非表示） |
 
-- 作り方：`python3 scripts/make_ticket_photos.py assets-src/ramen_original.jpg src/assets/images/tickets`
-  - 丼の縁（rim）より上・中心付近だけを縦に伸縮し、上方向と左右へ滑らかに元に戻す（背景の筋が出ないように）
 - 表示：`components/JiroArt.tsx` の `TicketPhoto`。食券購入の開始バーとプレビューで使用
-- 限界：変わるのは **ヤサイの高さだけ**。ニンニク・アブラ・カラメ（スープの色）は変わらない
+- 2026-12-22 の修正：以前は `scripts/make_ticket_photos.py` でヤサイの山を縦に伸縮していたため、小ラーメンがつぶれ、全マシマシが縦に引き伸ばされて背景も歪んでいた。AI 画像編集で元写真の背景・丼を保った自然な写真を作り、`normal.jpg` と同じ 1200×655 に揃えて差し替えた
 - 差し替え：撮り下ろしや AI 生成の写真に替える場合は、同じファイル名で置き換えるだけでよい
 
 ## ② お題ごとの写真（保留）

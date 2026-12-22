@@ -52,8 +52,8 @@ export const RamenPhoto: React.FC<RamenPhotoProps> = ({ className = '', position
 );
 
 /**
- * 食券ごとのラーメン写真。元写真のヤサイの山を伸縮させた差分（scripts/make_ticket_photos.py で生成）。
- * 本物の撮り下ろし／生成画像に差し替える場合は、このファイルの import 先を変えるだけでよい。
+ * 食券ごとのラーメン写真。
+ * easy / hard は元写真（ramen_original.jpg）をベースに盛りを変えた画像、normal は元写真。
  */
 const TICKET_PHOTOS: Record<GameMode, { src: string; alt: string }> = {
   easy: { src: ticketEasy, alt: '小ラーメン：ヤサイ少なめの丼' },
