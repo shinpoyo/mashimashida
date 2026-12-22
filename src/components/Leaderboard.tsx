@@ -11,13 +11,15 @@ import { RANKING_ENABLED } from '../utils/ranking';
 interface LeaderboardProps {
   userStats: UserStats;
   lastResult: GameResult | null;
+  refreshKey?: number;
   onPlayAgain: () => void;
   onBackToShop: () => void;
 }
 
-export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult, onPlayAgain, onBackToShop }) => {
+export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult, refreshKey = 0, onPlayAgain, onBackToShop }) => {
   const games = userStats.recentGames.length;
-  const strikeRate = games ? Math.round((userStats.strikesCount / games) * 1000) / 10 : 0;
+  const totalGames = userStats.totalGames ?? Math.max(games, userStats.bowlsCleared + userStats.strikesCount);
+  const strikeRate = totalGames ? Math.min(100, Math.round((userStats.strikesCount / totalGames) * 1000) / 10) : 0;
 
   const handleShareX = () => {
     soundManager.uiClick();
@@ -96,7 +98,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
         </div>
       )}
 
-      {RANKING_ENABLED && <NationalBoard initialMode={lastResult?.mode} />}
+      {RANKING_ENABLED && <NationalBoard initialMode={lastResult?.mode} refreshKey={refreshKey} />}
 
       {/* ここから下は、この端末に保存された自分の記録 */}
       <div className="flex items-end justify-between gap-2 mb-3 border-b-2 border-[#353534] pb-2">

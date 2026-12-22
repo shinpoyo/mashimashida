@@ -117,7 +117,7 @@ export class Typer implements CallTyper {
 
   /** 1キー入力。正解なら true */
   input(k: string): boolean {
-    if (this.done) return false;
+    if (!k || k.length !== 1 || this.done) return false;
     const cs = cands(this.s, this.pos);
     const nb = this.buf + k;
     const m = cs.filter((c) => c.r.startsWith(nb));
@@ -131,12 +131,16 @@ export class Typer implements CallTyper {
       }
       return true;
     }
-    // "n" 保留中に次の子音が来た場合などは確定してから再判定
+    // "n" 保留中に次の子音が来た場合などは確定してから再判定（誤入力なら状態を戻す）
     const ex = this.buf && cs.find((c) => c.r === this.buf);
     if (ex) {
+      const prevPos = this.pos;
+      const prevBuf = this.buf;
       this.pos += ex.n;
       this.buf = '';
-      return this.input(k);
+      if (this.input(k)) return true;
+      this.pos = prevPos;
+      this.buf = prevBuf;
     }
     return false;
   }
@@ -180,6 +184,7 @@ export class MultiTyper implements CallTyper {
     return this.head.kanaDone;
   }
   input(k: string): boolean {
+    if (!k || k.length !== 1 || this.done) return false;
     const ok = this.live.filter((t) => t.input(k));
     if (!ok.length) return false;
     this.live = ok;

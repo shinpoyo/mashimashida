@@ -4,7 +4,7 @@ import { GameResult, GameSettings } from '../types/game';
 import { TICKET_CONFIGS, PENALTY_BY_ID } from '../data/shop';
 import { MODES, makeCalls, pick, QUESTIONS, DEFAULT_LV, type Call } from '../engine/calls';
 import { Typer, MultiTyper, type CallTyper } from '../engine/romaji';
-import { lotScore, judgeRank } from '../engine/scoring';
+import { lotScoreMs, judgeRank } from '../engine/scoring';
 import { makeRng, randomSeed } from '../engine/rng';
 import { replayGame, lotLimitMs, type LotLog } from '../engine/replay';
 import { RANKING_ENABLED, rankingOptIn, rankingAvatar, requestSession, submitScore, PERIODS, type Period } from '../utils/ranking';
@@ -17,6 +17,8 @@ interface TypingBattleProps {
   settings: GameSettings;
   /** 結果を記録し、自己ベスト更新なら true を返す */
   onRecord: (result: GameResult) => boolean;
+  /** 全国番付への登録が完了したときに呼ばれる */
+  onRankingUpdated?: () => void;
   onShowBoard: () => void;
   onQuit: () => void;
   /** 全国番付に載せる名前とアイコン（常連カードの設定） */
@@ -57,7 +59,7 @@ interface GameState {
 
 const VERDICTS = ['CRITICAL GANKO HIT!!', 'MASHIMASHI PERFECT!!', 'SPEED CALL MASTER!!', 'ロット完全維持!!'];
 
-export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, onShowBoard, onQuit, player }) => {
+export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, onRankingUpdated, onShowBoard, onQuit, player }) => {
   const cfg = MODES[settings.mode];
   const ticket = TICKET_CONFIGS[settings.mode];
   const rule = PENALTY_BY_ID[settings.penalty];
@@ -108,6 +110,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
   const phaseRef = useRef<Phase>('intro');
   const pausedRef = useRef<boolean>(false);
   const pausedAt = useRef<number>(0);
+  const overAt = useRef<number>(0);
   const nextTickAt = useRef<number>(0);
   const timers = useRef<number[]>([]);
   const rafId = useRef<number>(0);
@@ -136,12 +139,18 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
   const finish = useCallback(
     (opts: { expelled?: 'breaks' | 'misses'; gaveUp?: boolean } = {}) => {
       clearTimers();
+      // 進行中のセッション待ちや古い送信コールバックを無効化する
+      const run = ++runId.current;
       const s = g.current;
       // 打鍵の記録から採点をやり直して確定する（サーバーの検証と同じ計算）
       if (!cfg.super) {
-        const r = replayGame(cfg, rule, s.calls, s.log, { gaveUp: !!opts.gaveUp });
-        Object.assign(s, { score: r.score, keys: r.keys, miss: r.miss, breaks: r.breaks, typingMs: r.typingMs, served: r.served, maxChain: r.maxChain });
-        s.fastest = r.fastestMs ?? Infinity;
+        try {
+          const r = replayGame(cfg, rule, s.calls, s.log, { gaveUp: !!opts.gaveUp });
+          Object.assign(s, { score: r.score, keys: r.keys, miss: r.miss, breaks: r.breaks, typingMs: r.typingMs, served: r.served, maxChain: r.maxChain });
+          s.fastest = r.fastestMs ?? Infinity;
+        } catch (e) {
+          console.error('replayGame failed on client finish:', e);
+        }
       }
       const { acc, kps, rank, comment } = judgeRank(cfg, { keys: s.keys, miss: s.miss, breaks: s.breaks, typingMs: s.typingMs });
       const res: GameResult = {
@@ -169,7 +178,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
         expelled: !!opts.expelled,
         gaveUp: !!opts.gaveUp,
         isBest: false,
-        durationSec: Math.round((performance.now() - s.startedAt) / 100) / 10,
+        durationSec: Math.max(0, Math.round((performance.now() - s.startedAt) / 100) / 10),
       };
       res.isBest = onRecord(res);
       setResult(res);
@@ -180,12 +189,17 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
       else if (!s.session) setRankState({ status: 'unranked' });
       else {
         setRankState({ status: 'sending' });
-        const run = runId.current;
         submitScore({ sessionId: s.session.id, name: player.name, avatar: rankingAvatar(player.avatar), lots: s.log }).then((r) => {
           if (run !== runId.current) return;
-          setRankState(r.ok ? { status: 'done', positions: r.positions } : { status: 'error', message: r.message });
+          if (r.ok) {
+            setRankState({ status: 'done', positions: r.positions });
+            onRankingUpdated?.();
+          } else {
+            setRankState({ status: 'error', message: r.message });
+          }
         });
       }
+      overAt.current = performance.now();
       setPhaseBoth('over');
       if (opts.expelled || opts.gaveUp) {
         say('二度と来るな！', 'stern');
@@ -196,7 +210,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
         confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#ffe100', '#c0282d', '#ffffff'] });
       }
     },
-    [cfg, rule, settings, onRecord, player],
+    [cfg, rule, settings, onRecord, onRankingUpdated, player],
   );
 
   const loop = () => {
@@ -225,20 +239,21 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
     const s = g.current;
     if (s.idx >= s.calls.length) return finish();
     const call = s.calls[s.idx];
+    s.limitMs = lotLimitMs(cfg, call);
+    s.limit = s.limitMs / 1000;
     if (cfg.super) {
       s.typer = new MultiTyper(call.answers!);
-      s.limit = cfg.base + cfg.perKey * new Typer(call.kana).rest().length;
     } else {
       s.typer = new Typer(call.kana);
-      s.limitMs = lotLimitMs(cfg, call);
-      s.limit = s.limitMs / 1000;
       s.log.push({ k: '', t: [] });
     }
     say(pick(QUESTIONS), 'normal');
     setCounter('cooking');
     setCardState('');
     setRevealed('');
-    s.lotStart = performance.now();
+    const now = performance.now();
+    if (s.idx === 0) s.startedAt = now;
+    s.lotStart = now;
     setPhaseBoth('play');
     rerender();
     loop();
@@ -250,7 +265,13 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
     g.current.typingMs += ms;
     return ms;
   };
-  const lotElapsed = () => Math.round(performance.now() - g.current.lotStart);
+  const lotElapsed = () => {
+    const s = g.current;
+    const now = pausedRef.current ? pausedAt.current : performance.now();
+    const lastLot = !cfg.super && s.log.length ? s.log[s.log.length - 1] : null;
+    const prev = lastLot && lastLot.t.length ? lastLot.t[lastLot.t.length - 1] : 0;
+    return Math.max(prev, Math.max(0, Math.round(now - s.lotStart)));
+  };
 
   const success = (t: number) => {
     const s = g.current;
@@ -260,14 +281,14 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
     s.chain++;
     s.maxChain = Math.max(s.maxChain, s.chain);
     s.served++;
-    const remain = Math.max(0, s.limit - ms / 1000);
-    const gained = Math.round(lotScore(cfg, s.typer!.typed.length, remain) * scoreMult);
+    const remainMs = Math.max(0, s.limitMs - ms);
+    const gained = Math.round(lotScoreMs(cfg, s.typer!.typed.length, remainMs) * scoreMult);
     s.score += gained;
-    soundManager.serve(remain / s.limit > 0.5);
+    soundManager.serve(remainMs / s.limitMs > 0.5);
     const call = s.calls[s.idx];
     setCardState('ok');
     if (cfg.super) setRevealed(`正解！ ${call.display}`);
-    setVerdict(remain / s.limit > 0.5 ? pick(VERDICTS) : 'GOOD CALL');
+    setVerdict(remainMs / s.limitMs > 0.5 ? pick(VERDICTS) : 'GOOD CALL');
     say(`${pick(['はい', 'はーい', 'あいよ', 'はい、どうぞ'])}（+${gained}）`, 'success');
     setCounter('served');
     setServeKey((k) => k + 1);
@@ -356,7 +377,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
         later(tick, 700);
       } else {
         // 通信が遅いときは最大2秒待ち、それでも来なければ番付なしで始める
-        Promise.race([sessionReq, new Promise<null>((r) => window.setTimeout(() => r(null), 2000))]).then((sess) => {
+        Promise.race([sessionReq, new Promise<null>((r) => later(() => r(null), 2000))]).then((sess) => {
           if (run !== runId.current) return;
           if (sess) {
             g.current.calls = makeCalls(cfg, makeRng(sess.seed));
@@ -380,7 +401,9 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
       setPaused(true);
       soundManager.pause();
     } else {
-      g.current.lotStart += performance.now() - pausedAt.current;
+      const pausedDur = performance.now() - pausedAt.current;
+      g.current.lotStart += pausedDur;
+      g.current.startedAt += pausedDur;
       pausedRef.current = false;
       setPaused(false);
       loop();
@@ -388,13 +411,11 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
   };
 
   const giveUp = () => {
-    if (phaseRef.current === 'over') return;
-    if (phaseRef.current === 'play') {
-      const s = g.current;
-      const end = cfg.super ? lotElapsed() : Math.min(lotElapsed(), s.limitMs);
-      if (!cfg.super) s.log[s.log.length - 1].end = end;
-      endLot(end);
-    }
+    if (phaseRef.current !== 'play') return;
+    const s = g.current;
+    const end = Math.min(lotElapsed(), s.limitMs);
+    if (!cfg.super && s.log.length) s.log[s.log.length - 1].end = end;
+    endLot(end);
     pausedRef.current = false;
     setPaused(false);
     finish({ gaveUp: true });
@@ -402,6 +423,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
 
   // 画面を開いたらまずルール説明（intro）。開始ボタンで start()
   useEffect(() => () => {
+    runId.current++;
     clearTimers();
     // 番付などへ移ったら紙吹雪も止める
     confetti.reset();
@@ -419,10 +441,14 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
     const p = phaseRef.current;
     if (p === 'intro') return; // RuleIntro 側で Enter / Space / Esc を受ける
     if (p === 'over') {
+      if (e.repeat || performance.now() - overAt.current < 250) return;
+      const onInteractive = e.target instanceof HTMLElement && !!e.target.closest('button, a, input, textarea, select');
       if (e.key === ' ') {
+        if (onInteractive) return;
         e.preventDefault();
         start();
       } else if (e.key === 'Enter') {
+        if (onInteractive) return;
         e.preventDefault();
         onShowBoard();
       } else if (e.key === 'Escape') {
@@ -432,15 +458,25 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
       return;
     }
     if (e.key === 'Escape') {
+      if (e.repeat) return;
       e.preventDefault();
       if (p === 'play') togglePause();
       return;
     }
     if (pausedRef.current) return;
-    if (p === 'play' && e.key.length === 1) {
-      e.preventDefault();
-      if (e.key === ' ') return;
-      onKey(e.key.toLowerCase());
+    if (p === 'play') {
+      if (e.key === 'Enter') {
+        // プレイ中の誤 Enter で背面ボタン（ギブアップ等）が押されるのを防ぐ
+        e.preventDefault();
+        return;
+      }
+      if (e.repeat) return;
+      const ch = e.key.toLowerCase();
+      if (ch.length === 1) {
+        e.preventDefault();
+        if (ch === ' ') return;
+        onKey(ch);
+      }
     }
   };
   useEffect(() => {
@@ -463,7 +499,8 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
   // プレイ中の正確率・打鍵速度（ロット中の経過時間も含める）
   const totalKeys = s.keys + s.miss;
   const liveAcc = totalKeys ? ((s.keys / totalKeys) * 100).toFixed(1) : '100.0';
-  const liveMs = s.typingMs + (phase === 'play' ? performance.now() - s.lotStart : 0);
+  const liveNow = paused ? pausedAt.current : performance.now();
+  const liveMs = s.typingMs + (phase === 'play' ? Math.max(0, liveNow - s.lotStart) : 0);
   const liveKps = liveMs > 0 ? (s.keys / (liveMs / 1000)).toFixed(2) : '0.00';
   const breaksLimit = rule.maxBreaks;
 
@@ -539,15 +576,17 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
         <span className="ml-auto flex items-center gap-2">
           <button
             type="button"
+            disabled={phase !== 'play'}
             onClick={togglePause}
-            className="px-2.5 py-1 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] rounded font-mplus font-black text-xs cursor-pointer"
+            className="px-2.5 py-1 bg-[#2a2a2a] hover:bg-[#353534] disabled:opacity-40 disabled:cursor-not-allowed text-[#e5e2e1] rounded font-mplus font-black text-xs cursor-pointer"
           >
             一時休戦 Esc
           </button>
           <button
             type="button"
+            disabled={phase !== 'play'}
             onClick={giveUp}
-            className="px-2.5 py-1 bg-[#970015] hover:bg-[#c0282d] text-[#ffdad7] rounded font-mplus font-black text-xs cursor-pointer"
+            className="px-2.5 py-1 bg-[#970015] hover:bg-[#c0282d] disabled:opacity-40 disabled:cursor-not-allowed text-[#ffdad7] rounded font-mplus font-black text-xs cursor-pointer"
           >
             ギブアップ
           </button>

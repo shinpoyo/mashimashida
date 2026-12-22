@@ -50,13 +50,15 @@ export const TicketVending: React.FC<TicketVendingProps> = ({ initialSettings, b
   useEffect(() => {
     if (!active) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
+      const onInteractive = e.target instanceof HTMLElement && !!e.target.closest('button, a, summary, input, textarea, select');
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return;
       const idx = Number(e.key) - 1;
       if (Number.isInteger(idx) && idx >= 0 && idx < MODE_ORDER.length) {
         handleSelectMode(MODE_ORDER[idx]);
         return;
       }
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !onInteractive) {
         e.preventDefault();
         handleStart();
       }

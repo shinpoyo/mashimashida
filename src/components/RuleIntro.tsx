@@ -35,8 +35,9 @@ export const RuleIntro: React.FC<RuleIntroProps> = ({ eyebrow, title, chefLine, 
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      if (e.key === 'Enter' || e.key === ' ') {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
+      const onInteractive = e.target instanceof HTMLElement && !!e.target.closest('button, a, summary, input, textarea, select');
+      if ((e.key === 'Enter' || e.key === ' ') && !onInteractive) {
         e.preventDefault();
         startRef.current();
       } else if (e.key === 'Escape') {
