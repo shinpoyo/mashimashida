@@ -24,7 +24,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
   const [avatarError, setAvatarError] = useState<string>('');
 
   const saveName = () => {
-    const name = nameDraft.trim().slice(0, PLAYER_NAME_MAX) || DEFAULT_PLAYER_NAME;
+    const name = [...nameDraft.trim()].slice(0, PLAYER_NAME_MAX).join('') || DEFAULT_PLAYER_NAME;
     setNameDraft(name);
     if (name !== userStats.playerName) onUpdateStats({ playerName: name });
   };
@@ -142,7 +142,9 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                 onChange={(e) => setNameDraft(e.target.value)}
                 onBlur={saveName}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) {
+                    (e.target as HTMLInputElement).blur();
+                  }
                 }}
                 className="w-full bg-[#0e0e0e] border-2 border-[#4c4732] focus:border-[#ffe100] rounded-lg px-3 py-2 text-[#ffe100] font-dela text-sm outline-none"
               />
@@ -355,38 +357,42 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
         </div>
 
         <div className="flex flex-col gap-2">
-          {userStats.recentGames.map((game) => (
-            <div
-              key={game.id}
-              className="bg-[#201f1f] p-3 rounded-lg border border-[#353534] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-bold"
-            >
-              <div className="flex items-center gap-3">
-                <span
-                  className={`px-2 py-0.5 rounded text-xs font-mplus font-black ${
-                    game.cleared ? 'bg-[#ffe100] text-[#0e0e0e]' : 'bg-[#970015] text-[#ffdad7]'
-                  }`}
-                >
-                  {game.cleared ? '完食完飲' : 'ロット乱し'}
-                </span>
-                <span className="text-[#ffffff]">
-                  {TICKET_CONFIGS[game.mode]?.name ?? game.mode}
-                </span>
-                <span className="text-xs text-[#cec6aa] font-mono-code">{game.date}</span>
-              </div>
+          {userStats.recentGames.length === 0 ? (
+            <p className="text-xs text-[#cec6aa] font-bold py-6 text-center">まだ記録がありません。食券を買って修行を始めよう。</p>
+          ) : (
+            userStats.recentGames.map((game) => (
+              <div
+                key={game.id}
+                className="bg-[#201f1f] p-3 rounded-lg border border-[#353534] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-bold"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`px-2 py-0.5 rounded text-xs font-mplus font-black ${
+                      game.cleared ? 'bg-[#ffe100] text-[#0e0e0e]' : 'bg-[#970015] text-[#ffdad7]'
+                    }`}
+                  >
+                    {game.cleared ? '完食完飲' : game.time}
+                  </span>
+                  <span className="text-[#ffffff]">
+                    {TICKET_CONFIGS[game.mode]?.name ?? game.mode}
+                  </span>
+                  <span className="text-xs text-[#cec6aa] font-mono-code">{game.date}</span>
+                </div>
 
-              <div className="flex items-center gap-4 font-mono-code">
-                <span>
-                  速度: <strong className="text-[#ffe100]">{game.wpm} WPM</strong>
-                </span>
-                <span>
-                  正確率: <strong className="text-[#ffffff]">{game.accuracy}%</strong>
-                </span>
-                <span>
-                  タイム: <strong className="text-[#ffb3ae]">{game.time}</strong>
-                </span>
+                <div className="flex items-center gap-4 font-mono-code">
+                  <span>
+                    速度: <strong className="text-[#ffe100]">{game.wpm} WPM</strong>
+                  </span>
+                  <span>
+                    正確率: <strong className="text-[#ffffff]">{game.accuracy}%</strong>
+                  </span>
+                  <span>
+                    タイム: <strong className="text-[#ffb3ae]">{game.time}</strong>
+                  </span>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
       <AdSlot className="mt-8" />

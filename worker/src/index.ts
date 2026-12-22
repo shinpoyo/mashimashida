@@ -157,7 +157,9 @@ async function createSession(req: Request, env: Env): Promise<Response> {
   const body = await readJson(req);
   const mode = body?.mode as GameMode;
   const penalty = body?.penalty as PenaltyId;
-  if (!RANKED_MODES.includes(mode) || !PENALTY_BY_ID[penalty]) throw new HttpError(400, 'bad_mode', '食券かペナルティの指定が正しくありません');
+  if (!RANKED_MODES.includes(mode) || typeof penalty !== 'string' || !Object.hasOwn(PENALTY_BY_ID, penalty)) {
+    throw new HttpError(400, 'bad_mode', '食券かペナルティの指定が正しくありません');
+  }
   const now = Date.now();
   const ip = await ipHash(req, env);
   await rateLimit(env, `s:${ip}`, SESSION_LIMIT, now);

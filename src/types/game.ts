@@ -71,6 +71,10 @@ export interface UserStats {
   avatar: PlayerAvatar;
   bowlsCleared: number;
   strikesCount: number;
+  /** 通算プレイ回数（撃沈率の計算に使用。recentGames の20件上限と分離） */
+  totalGames?: number;
+  /** 正確率の平均を算出した回数 */
+  accuracyGames?: number;
   maxWpm: number;
   accuracyAvg: number;
   lifetimeKeystrokes: number;

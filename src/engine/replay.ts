@@ -4,7 +4,7 @@
  */
 import type { Call, ModeConfig } from './calls';
 import { Typer } from './romaji';
-import { lotScore } from './scoring';
+import { lotScoreMs } from './scoring';
 
 /** 1ロット分の打鍵記録 */
 export interface LotLog {
@@ -61,7 +61,7 @@ export function replayGame(
   for (let i = 0; i < lots.length; i++) {
     const lot = lots[i];
     const last = i === lots.length - 1;
-    if (typeof lot.k !== 'string' || !Array.isArray(lot.t) || lot.k.length !== lot.t.length) {
+    if (!lot || typeof lot !== 'object' || typeof lot.k !== 'string' || !Array.isArray(lot.t) || lot.k.length !== lot.t.length) {
       throw new ReplayError('malformed lot');
     }
     const typer = new Typer(calls[i].kana);
@@ -95,8 +95,8 @@ export function replayGame(
       chain++;
       r.maxChain = Math.max(r.maxChain, chain);
       r.served++;
-      const remain = Math.max(0, (limit - doneAt) / 1000);
-      r.score += Math.round(lotScore(cfg, typer.typed.length, remain) * rule.scoreRate);
+      const remainMs = Math.max(0, limit - doneAt);
+      r.score += Math.round(lotScoreMs(cfg, typer.typed.length, remainMs) * rule.scoreRate);
       continue;
     }
 

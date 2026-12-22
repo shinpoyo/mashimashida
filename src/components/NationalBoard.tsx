@@ -15,6 +15,10 @@ export const NationalBoard: React.FC<{ initialMode?: GameMode; refreshKey?: numb
   const [me, setMe] = useState<string>('');
 
   useEffect(() => {
+    if (initialMode && MODE_ORDER.includes(initialMode)) setMode(initialMode);
+  }, [initialMode]);
+
+  useEffect(() => {
     myPlayerHash().then(setMe).catch(() => setMe(''));
   }, []);
 

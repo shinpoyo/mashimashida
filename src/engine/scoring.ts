@@ -19,17 +19,23 @@ export interface RawStats {
   typingMs: number;
 }
 
+/** 1ロット成功時の獲得点（倍率適用前・残りミリ秒で整数演算し、丸め誤差をなくす） */
+export function lotScoreMs(cfg: ModeConfig, typedLen: number, remainMs: number): number {
+  const ms = Math.max(0, Math.round(remainMs));
+  return cfg.super
+    ? typedLen * 15 + Math.floor((ms * 40 + 500) / 1000)
+    : typedLen * 10 + Math.floor((ms * 30 + 500) / 1000);
+}
+
 /** 1ロット成功時の獲得点（倍率適用前） */
 export function lotScore(cfg: ModeConfig, typedLen: number, remainSec: number): number {
-  return cfg.super
-    ? typedLen * 15 + Math.round(remainSec * 40)
-    : typedLen * 10 + Math.round(remainSec * 30);
+  return lotScoreMs(cfg, typedLen, Math.max(0, remainSec) * 1000);
 }
 
 export function judgeRank(cfg: ModeConfig, s: RawStats) {
   const total = s.keys + s.miss;
   const acc = total ? s.keys / total : 0;
-  const kps = s.typingMs ? s.keys / (s.typingMs / 1000) : 0;
+  const kps = s.typingMs > 0 ? s.keys / (s.typingMs / 1000) : 0;
   let eff = cfg.super
     ? kps * acc * acc * 1.6 - s.breaks * 0.6
     : kps * acc * acc - s.breaks * 0.4;

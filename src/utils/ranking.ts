@@ -47,6 +47,9 @@ export type SubmitResponse =
 const ID_KEY = 'mashimashi_player_id';
 const OPT_KEY = 'mashimashi_ranking_optin';
 
+let memPlayerId: string | null = null;
+let memOptIn: boolean | null = null;
+
 function storageGet(key: string): string | null {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -54,26 +57,43 @@ function storageSet(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch { /* 保存できない環境でも遊べる */ }
 }
 
+function makeUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 /** この端末のプレイヤー ID（ランダム。サーバーには送るが公開はされない） */
 export function playerId(): string {
-  let id = storageGet(ID_KEY);
+  let id = storageGet(ID_KEY) ?? memPlayerId;
   if (!id || !/^[0-9a-f-]{36}$/.test(id)) {
-    id = crypto.randomUUID();
-    storageSet(ID_KEY, id);
+    id = makeUuid();
   }
+  memPlayerId = id;
+  storageSet(ID_KEY, id);
   return id;
 }
 
 /** 全国番付に参加するか（初期値：参加する） */
 export function rankingOptIn(): boolean {
-  return storageGet(OPT_KEY) !== 'false';
+  if (memOptIn !== null) return memOptIn;
+  const stored = storageGet(OPT_KEY);
+  return stored !== 'false';
 }
 export function setRankingOptIn(on: boolean) {
+  memOptIn = on;
   storageSet(OPT_KEY, on ? 'true' : 'false');
 }
 
 /** 自分の記号（サーバーが返す ph と同じ計算：プレイヤー ID の SHA-256 の先頭12文字） */
 export async function myPlayerHash(): Promise<string> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) return '';
   const data = new TextEncoder().encode(playerId());
   const buf = await crypto.subtle.digest('SHA-256', data);
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
@@ -84,7 +104,7 @@ export function rankingAvatar(avatar: PlayerAvatar): string {
   return avatar.kind === 'preset' ? avatar.id : 'ramen';
 }
 
-async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 6000): Promise<T> {
+async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 6000, allowErrorReason = false): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -94,7 +114,8 @@ async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 6000): 
       headers: init.body ? { 'content-type': 'application/json' } : undefined,
     });
     const body = await res.json().catch(() => null);
-    if (!res.ok && !(body && typeof body === 'object' && 'reason' in body)) throw new Error(`HTTP ${res.status}`);
+    if (!body || typeof body !== 'object') throw new Error(`Invalid JSON (HTTP ${res.status})`);
+    if (!res.ok && !(allowErrorReason && res.status < 500 && 'reason' in body)) throw new Error(`HTTP ${res.status}`);
     return body as T;
   } finally {
     clearTimeout(timer);
@@ -122,15 +143,19 @@ export async function submitScore(payload: {
   lots: LotLog[];
 }): Promise<SubmitResponse> {
   try {
-    return await call<SubmitResponse>('/v1/scores', {
+    const r = await call<SubmitResponse>('/v1/scores', {
       method: 'POST',
       body: JSON.stringify({ ...payload, playerId: playerId() }),
-    });
+    }, 6000, true);
+    if (typeof r.ok !== 'boolean') return { ok: false, reason: 'network', message: '通信できませんでした' };
+    return r;
   } catch {
     return { ok: false, reason: 'network', message: '通信できませんでした' };
   }
 }
 
 export async function fetchRanking(mode: GameMode, period: Period): Promise<RankingResponse> {
-  return call<RankingResponse>(`/v1/rankings?mode=${mode}&period=${period}`);
+  const r = await call<RankingResponse>(`/v1/rankings?mode=${mode}&period=${period}`);
+  if (!Array.isArray(r.entries)) throw new Error('Invalid ranking response');
+  return r;
 }

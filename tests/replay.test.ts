@@ -92,9 +92,11 @@ describe('記録からの採点（replayGame）', () => {
     expect(() => replayGame(cfg, PENALTY_BY_ID.break1, calls, lots)).toThrow(ReplayError);
   });
 
-  test('ロット数が足りない記録は完走扱いにしない', () => {
+  test('ロット数が足りない記録・null 要素などの不正形式は ReplayError', () => {
     const lots = calls.slice(0, 4).map((c) => perfectLot(c));
     expect(() => replayGame(cfg, PENALTY_BY_ID.none, calls, lots)).toThrow(ReplayError);
+    expect(() => replayGame(cfg, PENALTY_BY_ID.none, calls, [null as unknown as LotLog])).toThrow(ReplayError);
+    expect(() => replayGame(cfg, PENALTY_BY_ID.none, calls, ['bad' as unknown as LotLog])).toThrow(ReplayError);
   });
 });
 
@@ -127,11 +129,31 @@ describe('サーバーの検査', () => {
   test('名前のチェック', () => {
     expect(hasNgWord('名無しの常連客')).toBe(false);
     expect(hasNgWord('ヤサイマシマシ')).toBe(false);
+    // ドット除去による通常名の誤検知をしない
+    expect(hasNgWord('Taro_JP')).toBe(false);
+    expect(hasNgWord('ramen_jp')).toBe(false);
+    expect(hasNgWord('welcome')).toBe(false);
+    expect(hasNgWord('combo')).toBe(false);
+    expect(hasNgWord('planet')).toBe(false);
+    expect(hasNgWord('neta')).toBe(false);
+    expect(hasNgWord('grape')).toBe(false);
+    expect(hasNgWord('unisex')).toBe(false);
+    expect(hasNgWord('skys')).toBe(false);
+    // NG ワード・誘導ドメイン・不可視文字挟み込みは弾く
     expect(hasNgWord('ｓｈｉｔ')).toBe(true);
     expect(hasNgWord('死 ね')).toBe(true);
     expect(hasNgWord('see www.example.com')).toBe(true);
+    expect(hasNgWord('foo.jp')).toBe(true);
+    expect(hasNgWord('bar.net')).toBe(true);
+    expect(hasNgWord('line.me')).toBe(true);
+    expect(hasNgWord('r a p e')).toBe(true);
+    expect(hasNgWord('s.e.x')).toBe(true);
+    expect(hasNgWord('kys!')).toBe(true);
+    expect(hasNgWord('し\u00adね')).toBe(true);
+    expect(hasNgWord('s\u2060hit')).toBe(true);
     expect(cleanName('  a\u0000b   c  ', 'x')).toBe('ab c');
     expect(cleanName('', 'x')).toBe('x');
+    expect(cleanName('\u2800\u3164\u00ad\u2060', 'x')).toBe('x');
     expect([...cleanName('あ'.repeat(30), 'x')].length).toBe(16);
   });
 });

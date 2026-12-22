@@ -14,12 +14,19 @@ const NG = [
   'http', 'www', '.com', '.net', '.jp', 'discord', 'line.me',
 ];
 
+// 短い英語の NG ワード（一般語の部分文字列になりやすいため英字境界で判定する）
+const BOUNDARY_WORDS = new Set(['sex', 'rape', 'kys']);
+
+// 表示・判定の両方で取り除く不可視文字（制御文字・ゼロ幅文字・ソフトハイフン・点字空白・ハングルフィラー等）
+const INVISIBLE_RE = /[\p{Cc}\p{Cf}\u00ad\u034f\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\u2800\u3164\ufeff]/gu;
+
 export function normalizeForCheck(s: string): string {
   return s
     .normalize('NFKC')
     .toLowerCase()
+    .replace(INVISIBLE_RE, '')
     .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
-    .replace(/[\s_\-・･。、,.!！?？'"`~〜ー]/g, (c) => (c === '.' ? '.' : ''));
+    .replace(/[\s_\-・･。、,.!！?？'"`~〜ー―—–─*\/]/g, (c) => (c === '.' ? '.' : ''));
 }
 
 export function hasNgWord(name: string): boolean {
@@ -27,16 +34,22 @@ export function hasNgWord(name: string): boolean {
   const compact = n.replace(/\./g, '');
   return NG.some((w) => {
     const nw = normalizeForCheck(w);
-    return n.includes(nw) || compact.includes(nw.replace(/\./g, ''));
+    // ドットを含むドメイン系（.com / .net / .jp / line.me）はドットを残した文字列でのみ照合する
+    if (nw.includes('.')) return n.includes(nw);
+    if (BOUNDARY_WORDS.has(nw)) {
+      const re = new RegExp(`(?:^|[^a-z])${nw}(?:[^a-z]|$)`);
+      return re.test(n) || re.test(compact);
+    }
+    return n.includes(nw) || compact.includes(nw);
   });
 }
 
-/** 表示用に整える（制御文字を除き、空白をまとめ、16文字まで） */
+/** 表示用に整える（制御文字・不可視文字を除き、空白をまとめ、16文字まで） */
 export function cleanName(raw: unknown, fallback: string): string {
   if (typeof raw !== 'string') return fallback;
   const s = raw
     .normalize('NFC')
-    .replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, '')
+    .replace(INVISIBLE_RE, '')
     .replace(/\s+/g, ' ')
     .trim();
   return [...s].slice(0, 16).join('') || fallback;
