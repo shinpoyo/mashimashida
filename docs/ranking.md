@@ -135,7 +135,7 @@ Claude に「全国番付の○○という名前を消して」と頼む場合�
 cd worker
 bun install
 bunx wrangler d1 migrations apply mashimashi-ranking --local   # ローカルの D1 にテーブルを作る
-printf 'ADMIN_TOKEN=test\nIP_SALT=test\n' > .dev.vars
+printf 'ADMIN_TOKEN=test\nIP_SALT=test\nALLOW_LOCALHOST=true\n' > .dev.vars
 bunx wrangler dev --local --port 8787                           # http://localhost:8787
 
 # 別のターミナルで、ローカル API を使うゲームを起動
