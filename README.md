@@ -55,6 +55,7 @@ src/
     calls.ts     コール生成・難易度設定・超ハードの正解列挙
     scoring.ts   採点・称号
     replay.ts    打鍵の記録から採点を再現（ブラウザとサーバーで共通）
+    playerName.ts 登録する名前のチェック（ブラウザとサーバーで共通。言葉の表は playerNameWords.ts）
     rng.ts       シードつき乱数（サーバーと同じ出題にする）
     bowl.ts      丼の SVG 生成（超ハードの出題用。トッピング量 0〜9 段階）
   assets/images/ 丼・店主の写真（AI 生成）、tickets/ に食券別の丼写真
