@@ -184,18 +184,22 @@ export function normalizeIp(raw: string): string {
   return `${groups.slice(0, 4).map((g) => g.padStart(4, '0')).join(':')}/64`;
 }
 
-/** 単一クエリのアトミックなレート制限（同時送信でのすり抜けを防ぐ） */
+/**
+ * 連投の制限。数えるのと比べるのを1つの SQL で済ませ、同時に送ってもすり抜けられないようにする。
+ * 上限に達したら何も書かず、行を返さない（断るたびにデータベースの書き込み枠を使わないように）
+ */
 async function rateLimit(env: Env, key: string, limit: { count: number; windowMs: number }, now: number) {
   const row = await env.DB.prepare(
     `INSERT INTO rate (key, count, reset_at) VALUES (?1, 1, ?2)
      ON CONFLICT(key) DO UPDATE SET
        count = CASE WHEN rate.reset_at <= ?3 THEN 1 ELSE rate.count + 1 END,
        reset_at = CASE WHEN rate.reset_at <= ?3 THEN ?2 ELSE rate.reset_at END
+     WHERE rate.reset_at <= ?3 OR rate.count < ?4
      RETURNING count`,
   )
-    .bind(key, now + limit.windowMs, now)
+    .bind(key, now + limit.windowMs, now, limit.count)
     .first<{ count: number }>();
-  if ((row?.count ?? 0) > limit.count) {
+  if (!row) {
     throw new HttpError(429, 'rate_limited', '短い時間に何度も送られています。少し待ってから遊んでください');
   }
 }
@@ -438,7 +442,7 @@ async function rankings(req: Request, env: Env, ctx: ExecutionContext): Promise<
       ph: row.player_hash.slice(0, 12),
     };
   });
-  const res = json({ mode, period, entries }, 200, { 'cache-control': 'public, max-age=0, s-maxage=15' });
+  const res = json({ mode, period, entries }, 200, { 'cache-control': 'public, max-age=15' });
   ctx.waitUntil(cache.put(cacheKey, res.clone()));
   return res;
 }
@@ -486,15 +490,16 @@ async function playCounts(req: Request, env: Env, ctx: ExecutionContext): Promis
 }
 
 async function requireAdmin(req: Request, env: Env) {
-  const now = Date.now();
-  const ip = await ipHash(req, env);
-  await rateLimit(env, `a:${ip}`, ADMIN_LIMIT, now);
+  const key = `a:${await ipHash(req, env)}`;
+  await rateLimit(env, key, ADMIN_LIMIT, Date.now());
   const auth = req.headers.get('authorization') || '';
   const match = auth.match(/^Bearer\s+(.+)$/i);
   const token = match ? match[1] : '';
   if (!env.ADMIN_TOKEN || !token) throw new HttpError(401, 'unauthorized', '管理用の合言葉が違います');
   const [givenHash, expectedHash] = await Promise.all([sha256(token), sha256(env.ADMIN_TOKEN)]);
   if (!timingSafeEqual(givenHash, expectedHash)) throw new HttpError(401, 'unauthorized', '管理用の合言葉が違います');
+  // 正しい合言葉なら数え直す（荒らしの名前をまとめて隠すときに、途中で止まらないように）
+  await env.DB.prepare('DELETE FROM rate WHERE key = ?').bind(key).run();
 }
 
 async function adminRecent(req: Request, env: Env): Promise<Response> {
