@@ -86,3 +86,19 @@ shinpoyo.com ではメールを使っていないため、**他人が「@shinpoy
 
 - **Cloudflare → shinpoyo.com → SSL/TLS → Edge Certificates → Always Use HTTPS** をオン（API が暗号化なしの http でも答えるため）
 - **GitHub → 各リポジトリの Settings → Advanced Security** で、Dependabot alerts・Secret scanning・Push protection をオン（弱点や鍵の漏れを知らせてくれる。公開リポジトリは無料）
+
+## 追記：自分用の「遊ばれた回数」のページ（2026-12-23）
+
+https://api.shinpoyo.com/admin/plays（`worker/src/adminPage.ts`）を足したときに考えたこと。
+
+| 心配なこと | 備え |
+|---|---|
+| 合言葉なしで、数を見られる | ページには数を入れない。数は、合言葉つきの `GET /v1/admin/plays` からだけ読む |
+| 合言葉を、暗号化なしの http で送ってしまう | http で開くと https へ案内する。HSTS で、次からはブラウザが https だけを使う |
+| ページに外のスクリプトを入れられて、合言葉を盗まれる | CSP で、自分のファイルだけを読む（インラインの script・style も使わない）。作品名は works.json を文字として出すだけ |
+| ほかのサイトに埋め込まれる・ほかのサイトから読まれる | 埋め込みを断る（`frame-ancestors 'none'`・`X-Frame-Options`）。管理用の API とページは CORS を返さない |
+| 合言葉が URL に入って、履歴や記録に残る | URL では受け付けない（`Authorization` の見出しだけ） |
+| 合言葉をあてずっぽうで破られる | これまでと同じく、1つの回線から20回まちがえたら10分止める |
+| 検索に出る | `noindex`（見出しと meta の両方） |
+
+それでも残ること：合言葉は、覚えさせた端末の中（localStorage）に残る。その端末を他の人に使われると見られる。気になるときは「この端末で覚えておく」を外すか、「この端末から合言葉を消す」を押す。

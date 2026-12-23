@@ -11,6 +11,7 @@
 - `bun run test`：`bun test tests/`
 - `bun run build`：書き出し
 - `worker/`：サイト全体で使う API（api.shinpoyo.com、遊ばれた回数など）。Cloudflare Workers
+  - 遊ばれた回数を見る自分用のページ https://api.shinpoyo.com/admin/plays もここ（`worker/src/adminPage.ts`。管理用の合言葉が要る。docs/ranking.md）
 
 ## 公開
 - ゲームの元のコード・変更の履歴・作業履歴は、このリポジトリに置く。サイトのリポジトリ（`shinpoyo/shinpoyo.github.io`）には、書き出したファイルだけが置かれる
