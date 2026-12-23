@@ -81,8 +81,7 @@ const KINDS: [from: number, to: number, kind: Kind][] = [
 
 function kindOf(c: string): Kind {
   const code = c.codePointAt(0)!;
-  const known = KINDS.find(([from, to]) => from <= code && code <= to);
-  if (known) return known[2];
+  for (const range of KINDS) if (range[0] <= code && code <= range[1]) return range[2];
   return /\p{L}/u.test(c) ? 'other' : /\p{M}/u.test(c) ? 'mark' : /\p{N}/u.test(c) ? 'number' : '';
 }
 
@@ -283,10 +282,9 @@ function readHidden({ letters, lastHidden }: Word, text: string, at: number): nu
  * 言葉の切れ目は edges で見る（形の似た字を直す前の text）。
  */
 function matchAt(word: Word, text: string, at: number, edges: string): number {
-  if (word.head && !isEdge(edges, at)) return -1;
   let end = readPlain(word, text, at);
   if (end < 0) end = readHidden(word, text, at);
-  if (end < 0) return -1;
+  if (end < 0 || (word.head && !isEdge(edges, at))) return -1;
   // 2文字のひらがなが漢字のすぐ後ろにあれば、送りがなとみなす（燃えろ、美味しね）
   if (word.letters.length === 2 && HIRAGANA.test(text[at]) && kindAt(edges, at - 1) === 'kanji') return -1;
   // 言葉の途中から始まって、次の言葉にまたがっている（アルゼンチン＋こうくう）
@@ -351,6 +349,7 @@ export function checkName(name: string): NameProblem | null {
 
 /** 前に登録された名前を、出してよい形にする。使えない名前なら「名無しの常連客」 */
 export function safeName(raw: unknown): string {
+  if (raw === DEFAULT_PLAYER_NAME) return raw; // 番付の半分ほどがこの名前なので、サーバーの処理を軽くする
   const name = cleanName(raw, DEFAULT_PLAYER_NAME);
   return checkName(name) ? DEFAULT_PLAYER_NAME : name;
 }

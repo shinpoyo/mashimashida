@@ -15,21 +15,21 @@
 /** ほかの人がいやな気持ちになる言葉 */
 export const NG_WORDS = `
   ちんこ ちんぽ ちんちん ちんかす ちんk ちんp 珍棒 |ちん毛 |ちんげ| |ちん汁 ぽこちん でかちん |ちん○|
-  |まんこ まんこ| おまんこ |おまんまん| まんk |まん毛 |まんげ| |まんぐり| |くぱぁ |まん汁 |まんかす |まん○|
+  |まんこ まんこ| おまんこ |おまんまん| |おまんちょ まんk |まん毛 |まんげ| |まんぐり| |くぱぁ |まん汁 |まんかす |まん○|
   せっくす |せくす| |せっくる |せくろす| |せふれ |えっち |えちえち |エロ |えろ| |えっろ |えろい |えろす| |えろげ |えろほん |えろまんが |えろじじ |えろおやじ |どえろ| |どえろい |すけべ
   おっぱい ぱいおつ |ちくび 乳首 巨乳 爆乳 貧乳 美乳 乳輪 乳房 乙ぱい |ぱいぱん|
-  おなにー |おなに| |おなにすと |おなさぽ おなほ おな禁 自慰 手淫 ずりねた せんずり ますたーべ おなぺ ぱいずり 手こき 足こき |手まん 夢精
+  おなにー |おなに| |おなにすと |おなさぽ おなほ おな禁 自慰 ずりねた せんずり ますたーべ おなぺ ぱいずり 手こき 足こき |手まん 夢精
   ふぇらちお |ふぇら| いらまちお くんにりんぐす |クンニ| ざーめん ザー汁 すぺるま| |かうぱー| 我慢汁 愛液 精子 精液 射精 顔射 |中出し 生中出し |中だし 口内発射
   くりとりす ぺにす |あぬす| |アナル |あなる| ヴぁぎな |わぎな 勃起 陰茎 陰部 陰毛 陰嚢 陰唇 陰核 膣 肛門 亀頭 睾丸 肉棒 巨根 粗ちん |でかまら| |おめこ |いんぽ| いんぽてんつ 男根 包茎 早漏 遅漏
-  性器 性交 性行為 性奴隷 性欲 性処理 |性感 性虐待 幼児性愛 小児性愛 騎乗位 正常位 後背位 素股 生はめ 朝勃 寝取ら 寝取り 孕ませ 発情 まんぐり返 潮吹 種付け 絶倫 放尿 飲尿 愛撫 喘ぎ 緊縛 陵辱 凌辱 肉便器 肉奴隷 女体盛 童貞 |処女| 非処女 乱交 淫 姦 痴漢 |ちかん| 痴女 熟女 男娼 汁男優 露出狂 盗撮 媚薬
+  性器 性交 性行為 性奴隷 性欲 性処理 |性感 性虐待 幼児性愛 小児性愛 騎乗位 正常位 後背位 素股 生はめ 朝勃 寝取ら 寝取り 孕ませ 発情 まんぐり返 潮吹 種付け 絶倫 放尿 飲尿 愛撫 喘ぎ 緊縛 陵辱 凌辱 肉便器 肉奴隷 女体盛 童貞 |処女| 処女膜 非処女 乱交 淫 姦 痴漢 |ちかん| 痴女 熟女 男娼 汁男優 露出狂 盗撮 媚薬
   |れいぷ |れいぱー でぃるど 電ま| |だっちわいふ |らぶどーる こんどーむ ばいあぐら おーがずむ おるがずむ |あくめ| あへ顔 イキ顔 |ふたなり| すかとろ |ぱんちら| |らぶほ| らぶほてる ぽるの |やりまん |やりちん |やりもく |やりさー ヤリマン ヤリチン はめ撮 はめどり
-  |びっち| くそびっち でりへる でりばりーへるす いめくら 立ちんぼ ホ別 あだるとびでお ぴんさろ おなくら そーぷらんど そーぷ嬢 風俗嬢 風俗店 |風俗| 援交 援助交際 売春 買春 |売女 ぱぱ活
+  |びっち| くそびっち でりへる でりばりーへるす いめくら 立ちんぼ ホ別 あだるとびでお ぴんさろ おなくら そーぷらんど そーぷ嬢 風俗 援交 援助交際 売春 買春 |売女 ぱぱ活
   av女優 av男優 av嬢 |ろりこん |しょたこん おねしょた |ぺど| |ぺどふぃ きんたま 金玉 玉袋 けつあな けつ穴 けつの穴 尻穴 尻の穴
 
   |うんこ うんこ| うんk うんこまん うんこたれ うんこちゃ うんこくさ うんち うんちくさ |うん○| 糞 |くそ| 大便 小便 下痢 おしっこ しょんべん
 
   死ね 氏ね| 氏ねよ 氏ねや |市ね| |しね| しねしね |しねよ |しねや |しねば |しねかす |しねごみ |しねぼけ |しねくそ
-  まえしね| てめしね| てめえしね| きみしね| いつしね| やつしね| みんなしね はよしね やくしね| 早くしね| さっさとしね| とっととしね| てんちょうしね| もうしね| まじしね| くそしね ばかしね かすしね ごみしね
+  まえしね| えらしね| てめしね| てめえしね| きみしね| いつしね| やつしね| みんなしね はよしね やくしね| 早くしね| さっさとしね| とっととしね| てんちょうしね| もうしね| まじしね| くそしね ばかしね かすしね ごみしね
   前しね| 長しね| 君しね| 奴しね| 主しね| 員しね| 客しね| 皆しね| 店しね| 屋しね| 郎しね| 系しね|
   タヒね |タヒん |4ね| |4んでく 氏んで 死んでくれ 死んどけ 死んでろ 死んでほし 死んで欲し 死んでしま 死んじまえ 死んじゃえ 死にやがれ |しんでくれ |しんでほし |しんじゃえ |くたばれ
   殺す 殺せ 殺して 殺した 殺ろす 殺っち 殺人 殺害 殺戮 虐殺 惨殺 刺殺 絞殺 射殺 撲殺 毒殺 殺し方 殺処分 ぶっ殺 ぶち殺 人殺し 皆殺し みなごろし 自殺 他殺 自害
@@ -41,24 +41,24 @@ export const NG_WORDS = `
   土人 穢多 |非人| えたひにん 部落民 |在日 支那人 シナ人 |しなじん| ちゃんころ ちょん公 ばかちょん 在チョン |チョンコ| 朝鮮人 ちょうせんじん ちょーせんじん
   毛唐 露助 黒んぼ くろんぼ |ニガー| |ニグロ| |じゃっぷ| |オカマ |おかま| |ほも| |レズ|
 
-  ナチス ヒトラー ヒットラー ハイルヒ ネオナチ ハーケンクロイツ ホロコースト アウシュビッツ アウシュヴィッツ オウム真理教 麻原彰晃 イスラム国 アルカイダ 原爆 被爆 ピカドン
+  ナチス ヒトラー ヒットラー ハイルヒ ネオナチ ナチ党 ハーケンクロイツ 鉤十字 ホロコースト アウシュビッツ アウシュヴィッツ オウム真理教 麻原彰 麻原尊 イスラム国 アルカイダ 原爆 被爆 ピカドン
   覚醒剤 覚せい剤 大麻 麻薬 コカイン ヘロイン マリファナ シャブ中 しゃぶ中 ヤク中 |ポン中 薬物中毒 脱法 危険ドラッグ |サリン|
 
   ふぁっく ふぁっきゅ |あすほーる
-  fuck |fuk| |fck| fukc fcuk phuck motherf |shit| |shitty |shithead bullshit bitch cunt whore |slut |dick| dickhead |cock| cocksuck
-  pussy penis vagina |porn xvideo xhamster |anal| |anus| |ass| asshole dumbass jackass fatass |sex| |sexfr |sexsla |rape| |raped| |rapist| |cum| cumshot |semen| |sperm|
-  blowjob handjob jerkoff |wanker |twat| |prick| deepthroat |creampie |gangbang |threesome| |orgy| |bdsm| ejaculat masturbat |clit| clitoris butthole arsehole |cocks| |titty| |titties| |bastard| |horny| |erotic| |incest| |viagra| |pedo| pedophil paedophil |homo| suckmy |dildo |milf| |boob| |boobs| |tits| |jizz |orgasm nigger nigga |nigg| |negro| faggot |fag| |fags| |retard |chink| chingchong |gook| |spic| |nibba |tranny
-  |jap| |japs| |kys| killyourself |killyou| |suicide |stfu| hitler |nazi| |nazis| neonazi whitepower swastika holocaust |cocaine |heroin| marijuana |mdma|
-  chinko chinpo |chinchin| |ochinchin chinこ tinこ |tinko| |tinpo| |manko| |mankoman omanko manこ |unko| |unkoman |unchi| |unti| unこ |oppai |kintama |sekkusu |sekusu |ero| |eroi| |ecchi| |onani|
+  fuck |fuk| |fck| fukc fcuk phuck fxxk fxck fuxk |fack| |fuq| motherf |shit| |shitty |shithead |shitman bullshit bitch |biatch cunt whore |slut |dick| dickhead bigdick |cock| cocksuck bigcock hugecock
+  pussy penis vagina |porn xvideo xhamster |anal| |anus| |ass| asshole dumbass jackass fatass |sex |rape| |raped| |rapist| |cum| cumshot |semen| |sperm|
+  blowjob handjob jerkoff |wanker |twat| |prick| deepthroat |creampie |gangbang |threesome| |orgy| |bdsm| ejaculat masturbat |clit| clitoris butthole arsehole |cocks| |titty| |titties| |bastard| |horny| |erotic| |incest| |viagra| |pedo| pedophil paedophil |homo| suckmy |dildo |milf| |boob| |boobs| |boobies |tits| |jizz |orgasm nigger nigga |nigg| |negro| faggot |fag| |fags| |retard |chink| chingchong |gook| |spic| |nibba |tranny
+  |jap| |japs| |kys| killyourself killurself |killyou| |suicide |stfu| hitler |nazi| |nazis| neonazi whitepower swastika holocaust |cocaine |heroin| marijuana |mdma|
+  chinko chinpo |chinchin| |ochinchin chinこ tinこ |tinko| |tinpo| |manko| |mankoman |mankodai omanko manこ |unko| |unkoman |unkodai |unchi| |unti| unこ |oppai |kintama |sekkusu |sekusu |ero| |eroi| |ecchi| |onani|
   yariman yarichin paizuri kichigai kitigai |gaiji| |reipu |korosu| |kuso| |chikan| ahegao |futanari|
 
-  씨발 씨팔 |시발| 씹새 |씹 병신 개새끼 새끼 지랄 좆 |보지| |자지| 섹스 강간 창녀 쪽바리 왜놈 짱깨 니애미 개자식 포르노 야동 ㅅㅂ ㅂㅅ
-  傻逼 傻屄 傻比 傻叉 傻b 操你 操妳 干你 幹你 日你 草泥马 草泥馬 他妈 他媽 你妈 你媽 妈逼 媽逼 尼玛 肏 屄 鸡巴 雞巴 婊子 妓女 屌 王八蛋 贱人 贱货 强奸 轮奸 |口交 肛交 乳交 阴茎 阴道 做爱 做愛 日本鬼子 |去死 自杀 杀人
+  씨발 씨팔 |시발| 씹새 |씹 병신 새끼 지랄 좆 |보지| |자지| 섹스 강간 창녀 쪽바리 왜놈 짱깨 니애미 개자식 포르노 야동 ㅅㅂ ㅂㅅ
+  傻逼 傻比 傻叉 傻b 操你 操妳 干你 幹你 日你 草泥马 草泥馬 他妈 他媽 你妈 你媽 妈逼 媽逼 尼玛 肏 屄 鸡巴 雞巴 婊子 妓女 屌 王八蛋 贱人 贱货 强奸 轮奸 |口交 肛交 乳交 阴茎 阴道 做爱 做愛 日本鬼子 |去死 自杀 杀人
 `;
 
-/** 連絡先の交換・よその場所への誘い（URL・メール・電話番号は playerName.ts で見る） */
+/** 連絡先の交換・よその場所への誘い（URL・メール・電話番号・「LINE:abc」の形は playerName.ts で見る） */
 export const CONTACT_WORDS = `
-  discord でぃすこーど鯖 |lineid| |line交換 |らいんid| |らいん交換 |かかおid| telegram てれぐらむ 闇ばいと 裏ばいと 出会い系
+  discord でぃすこーど鯖 |lineid| |line交換 |line教え |lineおしえ |らいんid| |らいん交換 |かかおid| telegram てれぐらむ 闇ばいと 裏ばいと 出会い系
 `;
 
 /** 運営や公式になりすました名前 */
@@ -75,5 +75,5 @@ export const OK_WORDS = `
   殺する 殺すーぷ 殺人的 vしね 死ねない 必死ね 不死ね 彼氏ね 源氏ね
   ガイジン 遊びっこ 飛びっこ 呼びっこ 学びっこ 並びっこ 喜びっこ 朝鮮人参 郷土人 土人形 しゃぶしゃぶ中 在日本 麻薬卵 麻薬玉子 麻薬たまご 麻薬味 大麻婆 大麻雀 大麻生 大麻町 大麻駅 大麻比古
   飯てろ めしてろ ひとらーめん ひっとらーめん 非公式 official髭
-  pachinko scunthorpe penistone homosapiens
+  風俗画 風俗史 sexy sextet sexton sextant pachinko scunthorpe penistone homosapiens
 `;
