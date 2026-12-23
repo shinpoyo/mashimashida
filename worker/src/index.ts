@@ -18,7 +18,7 @@ import { judgeRank } from '../../src/engine/scoring';
 import { PENALTY_BY_ID } from '../../src/data/shop';
 import { AVATAR_PRESETS, DEFAULT_PLAYER_NAME } from '../../src/data/playerPresets';
 import type { GameMode, PenaltyId } from '../../src/types/game';
-import { cleanName, hasNgWord } from './ngwords';
+import { NAME_PROBLEM_TEXT, checkName, cleanName, safeName } from './ngwords';
 
 export interface Env {
   DB: D1Database;
@@ -184,7 +184,8 @@ async function submitScore(req: Request, env: Env, ctx: ExecutionContext): Promi
   if (!Array.isArray(lots) || lots.length > 20) return fail('invalid', '記録の形式が正しくありません');
 
   const name = cleanName(body?.name, DEFAULT_PLAYER_NAME);
-  if (hasNgWord(name)) return fail('name', '名前に使えない言葉が含まれています。常連カードで名前を変えてください');
+  const problem = checkName(name);
+  if (problem) return fail('name', `${NAME_PROBLEM_TEXT[problem]}。常連カードで名前を変えてください`);
   const avatar = AVATAR_PRESETS.some((a) => a.id === body?.avatar) ? String(body.avatar) : 'ramen';
 
   const session = await env.DB.prepare('SELECT seed, mode, penalty, created_at, used FROM sessions WHERE id = ?')
@@ -265,7 +266,8 @@ async function rankings(req: Request, env: Env, ctx: ExecutionContext): Promise<
   const cache = caches.default;
   const cacheKey = rankingCacheKey(mode, period);
   const hit = await cache.match(cacheKey);
-  if (hit) return new Response(hit.body, hit);
+  // 取り出した応答は Cloudflare が max-age を4時間に延ばしているので、15秒に戻す（隠した名前がブラウザに残らないように）
+  if (hit) return new Response(hit.body, { headers: { ...Object.fromEntries(hit.headers), 'cache-control': 'public, max-age=15' } });
 
   const f = periodFilter(period, periodKeys(Date.now()));
   const { results } = await env.DB.prepare(
@@ -287,7 +289,7 @@ async function rankings(req: Request, env: Env, ctx: ExecutionContext): Promise<
     lastPos = position;
     return {
       position,
-      name: row.name,
+      name: safeName(row.name), // チェックを強くする前に登録された名前もある
       avatar: row.avatar,
       score: row.score,
       penalty: row.penalty,

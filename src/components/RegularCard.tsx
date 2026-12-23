@@ -7,6 +7,7 @@ import { soundManager } from '../utils/audio';
 import { PlayerAvatar } from './PlayerAvatar';
 import { TICKET_CONFIGS, MODE_ORDER } from '../data/shop';
 import { AVATAR_PRESETS, DEFAULT_PLAYER_NAME, PLAYER_NAME_MAX, imageFileToAvatar } from '../data/player';
+import { NAME_PROBLEM_TEXT, checkName, cleanName } from '../engine/playerName';
 
 interface RegularCardProps {
   userStats: UserStats;
@@ -21,13 +22,21 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
   const [editingProfile, setEditingProfile] = useState<boolean>(false);
   const [optIn, setOptIn] = useState<boolean>(rankingOptIn);
   const [nameDraft, setNameDraft] = useState<string>(userStats.playerName);
+  const [nameError, setNameError] = useState<string>('');
   const [avatarError, setAvatarError] = useState<string>('');
 
   const saveName = () => {
-    const name = [...nameDraft.trim()].slice(0, PLAYER_NAME_MAX).join('') || DEFAULT_PLAYER_NAME;
+    const name = cleanName(nameDraft, DEFAULT_PLAYER_NAME);
+    const problem = checkName(name);
     setNameDraft(name);
-    if (name !== userStats.playerName) onUpdateStats({ playerName: name });
+    setNameError(problem ? `${NAME_PROBLEM_TEXT[problem]}。ほかの名前にしてください` : '');
+    if (!problem && name !== userStats.playerName) onUpdateStats({ playerName: name });
   };
+
+  /** 名前を変えられなかった理由。「編集を閉じる」を押したときも見えるよう、編集欄の外にも出す */
+  const nameErrorText = nameError && (
+    <p id="playerNameError" role="alert" className="mt-1.5 text-xs text-[#ff5555] font-bold">{nameError}</p>
+  );
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -128,6 +137,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
           </div>
         </div>
 
+        {!editingProfile && nameErrorText}
         {editingProfile && (
           <div id="profileEditor" className="mt-5 pt-5 border-t border-[#353534] grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
@@ -136,6 +146,8 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
               </label>
               <input
                 id="playerNameInput"
+                aria-invalid={nameError !== ''}
+                aria-describedby={nameError ? 'playerNameError' : undefined}
                 type="text"
                 maxLength={PLAYER_NAME_MAX}
                 value={nameDraft}
@@ -148,7 +160,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                 }}
                 className="w-full bg-[#0e0e0e] border-2 border-[#4c4732] focus:border-[#ffe100] rounded-lg px-3 py-2 text-[#ffe100] font-dela text-sm outline-none"
               />
-              <p className="mt-1.5 text-xs text-[#cec6aa] font-bold">あなたはお店に通う常連客です。店主（写真の人）とは別人です。</p>
+              {nameErrorText || <p className="mt-1.5 text-xs text-[#cec6aa] font-bold">あなたはお店に通う常連客です。店主（写真の人）とは別人です。</p>}
               {RANKING_ENABLED && (
                 <label className="mt-3 flex items-start gap-2 text-xs text-[#cec6aa] font-bold cursor-pointer">
                   <input
