@@ -33,7 +33,8 @@
 | 1回使い切り | 1つのシードで登録できるのは1回だけ。発行から30分を過ぎたら無効 |
 | 実時間の検査 | シード発行から送信までの実時間が、記録上のプレイ時間より短ければ不正（記録の捏造） |
 | 人間らしさの検査 | 平均 16 打鍵/秒を超える、30ms 未満の間隔が3割を超える、各ロットの最初の1打が 0.12 秒未満のことが半分を超える、のいずれかで登録しない |
-| 連投の制限 | IP アドレスのハッシュごとに、開始 60回・登録 30回 / 10分まで |
+| 連投の制限 | 1つの回線ごとに、開始 60回・登録 30回 / 10分まで。同時に送っても同じ。回線は IP アドレスのハッシュで見分け、IPv6 は前半（/64）が同じなら同じ回線とみなす |
+| 管理用 API のあてずっぽう | 1つの回線から合言葉を20回まちがえると、10分止まる。正しい合言葉は何回でも使える |
 | 名前 | 見えない文字を除いて16文字まで。いやな言葉・URL や連絡先・運営のふりなどは登録しない（[名前のチェック](#名前のチェック)） |
 | 運営による非表示 | 問題のある名前・記録は、管理用 API でプレイヤーごと番付から隠せる |
 
@@ -135,14 +136,14 @@ Claude に「全国番付の○○という名前を消して」と頼む場合�
 cd worker
 bun install
 bunx wrangler d1 migrations apply mashimashi-ranking --local   # ローカルの D1 にテーブルを作る
-printf 'ADMIN_TOKEN=test\nIP_SALT=test\n' > .dev.vars
+printf 'ADMIN_TOKEN=test\nIP_SALT=test\nALLOW_LOCALHOST=true\n' > .dev.vars
 bunx wrangler dev --local --port 8787                           # http://localhost:8787
 
 # 別のターミナルで、ローカル API を使うゲームを起動
 cd .. && VITE_RANKING_API=http://localhost:8787 bun run dev
 ```
 
-- テスト：`bun test tests/`（出題の再現・採点の再生・不正検査・期間の区切り・名前チェック）
+- テスト：`bun test tests/`（出題の再現・採点の再生・不正検査・期間の区切り・名前チェック・連投の制限）
 - `worker/wrangler.toml` の `database_id` はデプロイ時にワークフローが埋める（リポジトリには入れない）
 
 ## おまけ：shinpoyo.com の作品カウンター

@@ -1,14 +1,12 @@
-import { Database } from 'bun:sqlite';
+import type { Database } from 'bun:sqlite';
 import { beforeEach, describe, expect, test } from 'bun:test';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { DEFAULT_PLAYER_NAME } from '../src/data/playerPresets';
 import { MODES, makeCalls } from '../src/engine/calls';
 import { makeRng } from '../src/engine/rng';
 import { Typer } from '../src/engine/romaji';
 import worker, { type Env } from '../worker/src/index';
+import { fakeD1, newDb } from './fakeD1';
 
-const MIGRATIONS = join(import.meta.dir, '../worker/migrations');
 const SESSION = '11111111-1111-4111-8111-111111111111';
 const PLAYER = '22222222-2222-4222-8222-222222222222';
 const SEED = 777;
@@ -17,28 +15,13 @@ let db: Database;
 /** Cloudflare のキャッシュのかわり。入れておくと、番付はこれを返す */
 let cached: Response | undefined;
 
-/** D1 のかわりに、手元の SQLite を同じ呼び方で使う */
-const D1 = {
-  prepare(sql: string) {
-    const bind = (...args: any[]) => {
-      const run = async () => {
-        const results = db.query(sql).all(...args);
-        return { results, meta: { changes: db.query<{ c: number }, []>('SELECT changes() AS c').get()!.c } };
-      };
-      return { run, all: run, first: async () => (await run()).results[0] ?? null };
-    };
-    return { bind, ...bind() };
-  },
-  batch: (statements: { run(): Promise<unknown> }[]) => Promise.all(statements.map((s) => s.run())),
-};
-
 function call(path: string, body?: unknown): Promise<Response> {
   const req = new Request(`https://api.example${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { 'content-type': 'application/json' },
     body: body && JSON.stringify(body),
   });
-  return worker.fetch(req, { DB: D1, ALLOWED_ORIGINS: '' } as unknown as Env, { waitUntil() {} } as unknown as ExecutionContext);
+  return worker.fetch(req, { DB: fakeD1(db), ALLOWED_ORIGINS: '', IP_SALT: 'x' } as unknown as Env, { waitUntil() {} } as unknown as ExecutionContext);
 }
 
 /** お手本どおりに打った記録を、この名前で送る */
@@ -55,8 +38,7 @@ async function board(): Promise<{ position: number; name: string; score: number 
 }
 
 beforeEach(() => {
-  db = new Database(':memory:');
-  for (const file of readdirSync(MIGRATIONS).sort()) db.exec(readFileSync(join(MIGRATIONS, file), 'utf8'));
+  db = newDb();
   db.query('INSERT INTO sessions (id, seed, mode, penalty, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(SESSION, SEED, 'normal', 'none', 'x', Date.now() - 10 * 60 * 1000);
   cached = undefined;
   (globalThis as any).caches = { default: { match: async () => cached, put: async () => {}, delete: async () => true } };

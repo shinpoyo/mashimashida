@@ -39,7 +39,7 @@
 
 ```bash
 bun install        # npm install でも可
-bun run dev        # http://localhost:3000
+bun run dev        # http://localhost:3000（この PC だけ。ほかの端末から開くときは bun run dev --host）
 bun run lint       # 型チェック（tsc --noEmit）
 bun run test       # エンジンのユニットテスト（bun test）
 bun run build      # dist/ に出力

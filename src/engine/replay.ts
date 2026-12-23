@@ -3,7 +3,7 @@
  * ブラウザ（結果の確定）とサーバー（オンライン番付の検証）で同じ関数を使い、点数が必ず一致するようにする。
  */
 import type { Call, ModeConfig } from './calls';
-import { Typer } from './romaji';
+import { Typer, guideLength } from './romaji';
 import { lotScoreMs } from './scoring';
 
 /** 1ロット分の打鍵記録 */
@@ -38,9 +38,12 @@ export interface ReplayResult {
 
 export class ReplayError extends Error {}
 
+/** 1ゲームの総ミス上限（大量ミス打鍵によるサーバー CPU 負荷を防ぐ） */
+const MAX_TOTAL_MISSES = 500;
+
 /** そのロットの持ち時間（ミリ秒） */
 export function lotLimitMs(cfg: ModeConfig, call: Call): number {
-  return Math.round((cfg.base + cfg.perKey * new Typer(call.kana).rest().length) * 1000);
+  return Math.round((cfg.base + cfg.perKey * guideLength(call.kana)) * 1000);
 }
 
 export function replayGame(
@@ -64,6 +67,8 @@ export function replayGame(
     if (!lot || typeof lot !== 'object' || typeof lot.k !== 'string' || !Array.isArray(lot.t) || lot.k.length !== lot.t.length) {
       throw new ReplayError('malformed lot');
     }
+    const maxLotKeys = guideLength(calls[i].kana) * 4 + 100;
+    if (lot.k.length > maxLotKeys) throw new ReplayError('too many keys');
     const typer = new Typer(calls[i].kana);
     const limit = lotLimitMs(cfg, calls[i]);
     let prev = 0;
@@ -80,6 +85,7 @@ export function replayGame(
         if (typer.done) doneAt = t;
       } else {
         r.miss++;
+        if (r.miss > MAX_TOTAL_MISSES) throw new ReplayError('too many keys');
         if (rule.maxMisses !== null && r.miss >= rule.maxMisses) {
           if (j !== lot.k.length - 1 || !last) throw new ReplayError('keys after expulsion');
           r.typingMs += t;
