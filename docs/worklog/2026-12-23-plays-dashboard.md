@@ -20,6 +20,10 @@
 
 変えていないもの：サイトの並べ替えが使う `GET /v1/plays`、数え方（`POST /v1/plays`）、データベースの表。
 
+マージのあと（「合言葉ってわかんない」と言われて）
+- 合言葉を作り直した。shinji が T3 の入力欄（チャットには出ない）で新しい合言葉を決め、それを秘密の値 `RANKING_ADMIN_TOKEN` に登録して、Actions の「Deploy ranking API」を動かした。前の合言葉は使えない。全国番付の管理の合言葉も、新しいものになった
+- 本番のページに、Cloudflare が計測のスクリプト（Web Analytics）を差し込んでいた。CSP でことわるので動かないが、コンソールにエラーが出ていた → ページの見出しに `Cache-Control: no-transform` を付けて、差し込ませないようにした（Cloudflare の FAQ にある方法）
+
 ## 確かめたこと
 - `bun test tests/`：75 件すべて通った（足した 11 件：合言葉なし・違う合言葉はことわる、作品ごと・日ごとの数と人の数、記録がないとき、日本時間での日の区切り、CORS を返さない、`GET /v1/plays` はこれまでどおり、ページに数が入っていない、CSP などの見出し、JS が書きまちがいなく読める、日本語がそのまま出る、http は https へ案内）
 - `tsc --noEmit`：ゲームと worker の両方で通った
@@ -28,8 +32,17 @@
 - 途中で見つけて直したこと
   - `String.raw` で書いた日本語が、ビルドで `\u904A` のような文字のまま出て、画面が崩れた → ふつうのテンプレート文字列にして、テストを足した
   - スマホでは「+39（前の30日より）」が折り返していた → いちばん上の「遊ばれた回数」を横いっぱいにした
+- 本番（マージのあと）
+  - https://api.shinpoyo.com/admin/plays が開く（200）。CSP・HSTS・検索に出さない・埋め込みをことわる、の見出しが付いている。http で開くと https へ案内（301）
+  - 合言葉なしの `GET /v1/admin/plays` は 401
+  - https://shinpoyo.com/works.json が届いている（16 作品。ほかのサイトからも読める）
+  - スマホ 390px と PC 1280px で、合言葉を入れる画面が出る。横にはみ出さない。合言葉を入れる前は API を呼ばない
+  - 新しい合言葉で `GET /v1/admin/plays` が 200（合言葉は表示せずに確かめた）
+  - コンソールのエラーは、上の計測のスクリプトのものだけだった
+- `no-transform` を付けたあと：`bun test tests/` 75 件、`tsc --noEmit`（ゲームと worker）が通った
 
 ## できなかったこと・残り
-- 本番での確認は、マージして API が公開されたあとに行う。合言葉を入れたあとの画面は、本番では私は見られない（合言葉を知らないため。手元で同じものを確かめた）
+- 合言葉を入れたあとの本番の画面は、私は見ていない（合言葉を知らないため。手元で同じものを確かめた）。shinji のスマホで見てもらう
+- `no-transform` のマージ後に、本番でコンソールのエラーが消えたかを確かめる
 - 本物の iPhone（Safari）では見ていない
-- 合言葉（`RANKING_ADMIN_TOKEN`）を覚えていない場合は、作り直しが要る（GitHub の Settings → Secrets and variables → Actions で値を変えて、Actions の「Deploy ranking API」を動かす）
+- 合言葉を忘れたら、また作り直せる（上と同じ手順。GitHub の Settings → Secrets and variables → Actions で `RANKING_ADMIN_TOKEN` を変えて、Actions の「Deploy ranking API」を動かす。合言葉はチャットに書かない）

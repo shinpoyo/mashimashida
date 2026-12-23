@@ -144,6 +144,8 @@ describe('自分用のページ /admin/plays', () => {
     expect(csp).toContain("script-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).not.toContain('unsafe-inline');
+    // Cloudflare に計測のスクリプトを差し込ませない
+    expect(res.headers.get('cache-control')).toContain('no-transform');
   });
 
   test('CSS と JS も出す。JS は数を合言葉つきで読みにいく', async () => {
