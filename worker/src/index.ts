@@ -6,6 +6,8 @@
  *   GET  /v1/rankings           番付（mode × period）
  *   GET  /v1/admin/recent       管理：最近の登録（要 ADMIN_TOKEN）
  *   POST /v1/admin/hide         管理：プレイヤーを番付から隠す／戻す（要 ADMIN_TOKEN）
+ *   GET  /v1/admin/plays        管理：直近 90 日の、作品ごと・日ごとの遊ばれた回数と遊んだ人の数（要 ADMIN_TOKEN）
+ *   GET  /admin/plays           管理：上の数を見る自分用のページ（ページに数は入っていない。合言葉はページで入れる）
  *   POST /v1/plays              shinpoyo.com：作品の「遊ぶ」を1回数える（1日・1作品・1人につき1回）
  *   GET  /v1/plays?days=30      shinpoyo.com：作品ごとの遊ばれた回数（直近 n 日）
  *
@@ -19,6 +21,7 @@ import { PENALTY_BY_ID } from '../../src/data/shop';
 import { AVATAR_PRESETS, DEFAULT_PLAYER_NAME } from '../../src/data/playerPresets';
 import type { GameMode, PenaltyId } from '../../src/types/game';
 import { NAME_PROBLEM_TEXT, checkName, cleanName, safeName } from './ngwords';
+import { adminPage } from './adminPage';
 
 export interface Env {
   DB: D1Database;
@@ -66,7 +69,8 @@ function allowedOrigin(req: Request, env: Env): boolean {
 }
 
 function corsHeaders(req: Request, env: Env, pathname: string): Record<string, string> {
-  if (pathname.startsWith('/v1/admin/')) return { vary: 'origin' };
+  // 管理用の API とページは、ほかのサイトの中からは読ませない
+  if (pathname.startsWith('/v1/admin/') || pathname === '/admin' || pathname.startsWith('/admin/')) return { vary: 'origin' };
   const origin = req.headers.get('origin') || '';
   return allowedOrigin(req, env)
     ? {
@@ -544,6 +548,61 @@ async function adminHide(req: Request, env: Env, ctx: ExecutionContext): Promise
   return json({ ok: true, changed: r.meta.changes });
 }
 
+// ---------- 自分用：遊ばれた回数を見る（ページは adminPage.ts） ----------
+
+/**
+ * 直近 90 日（日本時間、今日を含む）の、作品ごと・日ごとの回数と、日ごとの遊んだ人の数。
+ * 人の数は IP のハッシュで数えるので、同じ回線の人はまとめて 1 人になる（目安）。
+ * unique は、直近 7 日・30 日・90 日のそれぞれで、重なりなしに数えた人の数
+ */
+async function adminPlays(req: Request, env: Env): Promise<Response> {
+  await requireAdmin(req, env);
+  const now = Date.now();
+  const dates = Array.from({ length: PLAYS_KEEP_DAYS }, (_, i) => periodKeys(now - (PLAYS_KEEP_DAYS - 1 - i) * 86400 * 1000).day);
+  const index = new Map(dates.map((d, i) => [d, i]));
+  const since = (days: number) => dates[dates.length - days];
+  const [perGame, perDay, unique] = await Promise.all([
+    env.DB.prepare('SELECT game, day, COUNT(*) AS n FROM plays WHERE day >= ? GROUP BY game, day')
+      .bind(dates[0])
+      .all<{ game: string; day: string; n: number }>(),
+    env.DB.prepare('SELECT day, COUNT(DISTINCT ip_hash) AS n FROM plays WHERE day >= ? GROUP BY day')
+      .bind(dates[0])
+      .all<{ day: string; n: number }>(),
+    env.DB.prepare(
+      `SELECT COUNT(DISTINCT CASE WHEN day >= ?1 THEN ip_hash END) AS d7,
+              COUNT(DISTINCT CASE WHEN day >= ?2 THEN ip_hash END) AS d30,
+              COUNT(DISTINCT ip_hash) AS dall
+       FROM plays WHERE day >= ?3`,
+    )
+      .bind(since(7), since(30), dates[0])
+      .first<{ d7: number; d30: number; dall: number }>(),
+  ]);
+  const games = new Map<string, number[]>();
+  for (const r of perGame.results) {
+    const i = index.get(r.day);
+    if (i === undefined) continue;
+    const daily = games.get(r.game) ?? new Array<number>(dates.length).fill(0);
+    daily[i] = Number(r.n);
+    games.set(r.game, daily);
+  }
+  const people = new Array<number>(dates.length).fill(0);
+  for (const r of perDay.results) {
+    const i = index.get(r.day);
+    if (i !== undefined) people[i] = Number(r.n);
+  }
+  const list = [...games]
+    .map(([game, daily]) => ({ game, total: daily.reduce((a, b) => a + b, 0), daily }))
+    .sort((a, b) => b.total - a.total || (a.game < b.game ? -1 : a.game > b.game ? 1 : 0))
+    .slice(0, PLAYS_MAX_GAMES);
+  return json({
+    ok: true,
+    dates,
+    people,
+    unique: { 7: Number(unique?.d7 ?? 0), 30: Number(unique?.d30 ?? 0), [PLAYS_KEEP_DAYS]: Number(unique?.dall ?? 0) },
+    games: list,
+  });
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(req.url);
@@ -556,6 +615,9 @@ export default {
       else if (req.method === 'GET' && pathname === '/v1/rankings') res = await rankings(req, env, ctx);
       else if (req.method === 'GET' && pathname === '/v1/admin/recent') res = await adminRecent(req, env);
       else if (req.method === 'POST' && pathname === '/v1/admin/hide') res = await adminHide(req, env, ctx);
+      else if (req.method === 'GET' && pathname === '/v1/admin/plays') res = await adminPlays(req, env);
+      else if (req.method === 'GET' && (pathname === '/admin' || pathname.startsWith('/admin/')))
+        res = adminPage(new URL(req.url)) ?? fail('not_found', 'ページがありません', 404);
       else if (req.method === 'POST' && pathname === '/v1/plays') res = await countPlay(req, env);
       else if (req.method === 'GET' && pathname === '/v1/plays') res = await playCounts(req, env, ctx);
       else if (req.method === 'GET' && pathname === '/') res = json({ name: 'mashimashi-ranking', ok: true });
