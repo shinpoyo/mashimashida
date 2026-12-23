@@ -13,6 +13,7 @@ import { Leaderboard } from './components/Leaderboard';
 import { RegularCard } from './components/RegularCard';
 import { TICKET_CONFIGS, MODE_ORDER, PENALTY_BY_ID } from './data/shop';
 import { DEFAULT_AVATAR, DEFAULT_PLAYER_NAME } from './data/player';
+import { safeName } from './engine/playerName';
 
 const STATS_KEY = 'mashimashida_stats_v2';
 const SETTINGS_KEY = 'mashimashida_settings_v1';
@@ -80,7 +81,7 @@ function migrateStats(s: UserStats): UserStats {
     const accuracyGames = finiteNum(s.accuracyGames, recentGames.length);
     const rawTitle = typeof s.title === 'string' ? s.title : EMPTY_STATS.title;
     return {
-      playerName: typeof s.playerName === 'string' && s.playerName.trim() ? s.playerName : DEFAULT_PLAYER_NAME,
+      playerName: safeName(s.playerName),
       avatar,
       bowlsCleared,
       strikesCount,
