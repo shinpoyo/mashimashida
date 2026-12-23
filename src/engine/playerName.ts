@@ -125,9 +125,9 @@ for (const first of [0x1f170, 0x1f150, 0x1f1e6]) {
 /** 伏せ字に使われる記号 */
 const HIDERS = '○〇◯●◎⚪⚫⭕❌✕✖✗✘×☓■□▢▣◻◼◽◾⬜⬛*';
 
-/** 英字のかわりに使われる数字・記号。本物の英字と区別できるよう大文字にする */
+/** 英字のかわりに使われる数字・記号。本物の英字と区別できるよう大文字にする（$ は s のかわりにしか使わないので小文字） */
 const LEET: Record<string, string> = {
-  '0': 'O', '1': 'I', '!': 'I', '|': 'I', '3': 'E', '4': 'A', '@': 'A', '5': 'S', $: 'S', '6': 'G', '9': 'G', '7': 'T', '+': 'T', '8': 'B',
+  '0': 'O', '1': 'I', '!': 'I', '|': 'I', '3': 'E', '4': 'A', '@': 'A', '5': 'S', $: 's', '6': 'G', '9': 'G', '7': 'T', '+': 'T', '8': 'B',
 };
 
 /** カタカナに見える漢字など（工口・オナ二ー・マソコ） */
@@ -325,12 +325,14 @@ const BAD_SYMBOLS = /[🖕💩卐𓂸𓂹𓂺]/u;
 
 const URL_LIKE =
   /https?:|:\/\/|www\.[a-z0-9]|[^\s.]\.(?:com|net|org|info|biz|jp|io|co|me|tv|gg|cc|ly|xyz|site|online|shop|store|app|dev|link|club|top|vip|live|page|blog|tokyo|us|uk|eu|cn|kr|tw|ru)(?![a-z0-9])|[a-z0-9]@[a-z0-9-]+\.[a-z]/;
+/** URL の途中（youtu.be/abc）、サービス名と ID（LINE:abc） */
+const LINK_LIKE = /[a-z0-9]\.[a-z]{2,}\/|(?:^|[^a-z])(?:line|ライン|らいん|カカオ|kakao|インスタ|insta|twitter|tiktok|skype)\s*(?:id)?\s*[:=@]\s*[a-z0-9]/;
 const PHONE_LIKE = /(?:^|\D)(?:0|81)[1-9]\d{8,9}(?!\d)/;
 const KANJI_DIGITS = '〇一二三四五六七八九';
 
 function hasContact(name: string): boolean {
   const s = name.normalize('NFKC').toLowerCase().replace(/\s*[.。]\s*/g, '.');
-  if (URL_LIKE.test(s)) return true;
+  if (URL_LIKE.test(s) || LINK_LIKE.test(s)) return true;
   const digits = s.replace(/[〇一二三四五六七八九]/g, (c) => String(KANJI_DIGITS.indexOf(c))).replace(/[\s().・/‐-―−ー-]/g, '');
   return PHONE_LIKE.test(digits);
 }

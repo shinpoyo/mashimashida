@@ -137,7 +137,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
           </div>
         </div>
 
-        {!editingProfile && nameErrorText}
+        {!editingProfile && nameErrorText && <div className="pt-3">{nameErrorText}</div>}
         {editingProfile && (
           <div id="profileEditor" className="mt-5 pt-5 border-t border-[#353534] grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
