@@ -67,9 +67,9 @@ export const NationalBoard: React.FC<{ initialMode?: GameMode; refreshKey?: numb
       </div>
 
       {error ? (
-        <p className="text-xs text-[#ffb3ae] font-bold py-6 text-center">全国完飲番付を読み込めませんでした。時間をおいてもう一度開いてください。</p>
+        <p role="alert" className="text-xs text-[#ffb3ae] font-bold py-6 text-center">全国完飲番付を読み込めませんでした。時間をおいてもう一度開いてください。</p>
       ) : entries === null ? (
-        <p className="text-xs text-[#cec6aa] font-bold py-6 text-center">読み込み中…</p>
+        <p aria-live="polite" className="text-xs text-[#cec6aa] font-bold py-6 text-center">読み込み中…</p>
       ) : entries.length === 0 ? (
         <p className="text-xs text-[#cec6aa] font-bold py-6 text-center">まだ誰も載っていません。一番乗りを狙おう。</p>
       ) : (
@@ -95,7 +95,7 @@ export const NationalBoard: React.FC<{ initialMode?: GameMode; refreshKey?: numb
                     <td className="py-2.5 px-2 text-[#ffffff]">
                       <span className="mr-1.5" aria-hidden="true">{emojiOf(e.avatar)}</span>
                       {e.name}
-                      {mine && <span className="ml-2 px-1.5 py-0.5 rounded bg-[#ff5ca8] text-white text-xs font-mplus font-black">YOU</span>}
+                      {mine && <span className="ml-2 px-1.5 py-0.5 rounded bg-[#ffb3ae] text-[#3a0a0a] text-xs font-mplus font-black">YOU</span>}
                     </td>
                     <td className="py-2.5 px-2 font-mono-code text-[#ffe100]">{e.score}</td>
                     <td className="py-2.5 px-2 text-[#e5e2e1]">{e.rank}</td>

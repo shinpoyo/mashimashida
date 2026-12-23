@@ -19,16 +19,25 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-bold font-mplus">
           <button
+            type="button"
             onClick={() => onNavigate('ticket-vending')}
             className="hover:text-[#ffe100] transition-colors cursor-pointer"
           >
-            食券売場
+            食券購入
           </button>
           <button
+            type="button"
             onClick={() => onNavigate('leaderboard')}
             className="hover:text-[#ffe100] transition-colors cursor-pointer"
           >
             完飲番付
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('regular-card')}
+            className="hover:text-[#ffe100] transition-colors cursor-pointer"
+          >
+            常連カード
           </button>
           <a href="https://shinpoyo.com/privacy/" className="hover:text-[#ffe100] transition-colors">
             プライバシーポリシー

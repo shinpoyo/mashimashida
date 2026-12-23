@@ -11,7 +11,7 @@ export const TICKET_CONFIGS: Record<GameMode, TicketConfig> = {
     chefNote: '初心者歓迎！焦らずコールしろ',
     price: 850,
     badge: '青札・入門',
-    tone: 'yellow',
+    tone: 'blue',
   },
   normal: {
     id: 'normal',

@@ -37,9 +37,9 @@ export const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, bowls
 
   const handleToggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen?.().catch(() => {});
     } else {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen?.().catch(() => {});
     }
   };
 
@@ -47,49 +47,54 @@ export const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, bowls
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 bg-[#0e0e0e] border-b-4 border-[#353534] shadow-[0_6px_0_#000000]">
-      {/* Warning Top Marquee Banner */}
-      <div className="bg-[#ffe100] text-[#0e0e0e] py-1 px-4 border-b-2 border-[#0e0e0e]">
+      {/* 上部ステータス帯（黒基調＋黄文字に抑え、開始ボタンの黄色を主役にする） */}
+      <div className="bg-[#181716] text-[#ffe100] py-1 px-4 border-b border-[#353534]">
         <div className="max-w-[920px] mx-auto flex items-center justify-between text-xs font-bold font-mplus">
           <span className="flex items-center gap-1.5 font-mplus font-black text-xs tracking-wider uppercase">
-            <Icon name="warning" className="text-sm font-bold animate-pulse" />
+            <Icon name="warning" className="text-sm text-[#ffe100]" />
             ロット乱し厳禁 ・ 私語厳禁
-            <Icon name="warning" className="text-sm font-bold animate-pulse" />
           </span>
-          <div className="flex items-center gap-4">
-            <span className="hidden sm:inline-block text-xs bg-[#0e0e0e] text-[#ffe100] px-2 py-0.5 rounded font-mplus font-black tracking-wider">
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline-block text-xs text-[#cec6aa] font-mono-code font-bold tracking-wider">
               MASHIMASHI TYPING LEAGUE
             </span>
-            {RANKING_ENABLED && <span className="text-xs font-bold">全国完飲番付 開催中</span>}
+            {RANKING_ENABLED && (
+              <span className="text-xs bg-[#ffe100]/15 text-[#ffe100] border border-[#ffe100]/40 px-2 py-0.5 rounded font-mplus font-black">
+                全国完飲番付 開催中
+              </span>
+            )}
           </div>
         </div>
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="h-20 max-w-[920px] mx-auto px-4 flex items-center justify-between gap-3">
+      <div className="h-16 max-w-[920px] mx-auto px-4 flex items-center justify-between gap-3">
         {/* Logo and Brand Title */}
-        <div 
-          className="flex items-center gap-3 shrink-0 cursor-pointer select-none"
+        <button
+          type="button"
+          className="flex items-center gap-2.5 shrink-0 cursor-pointer select-none text-left rounded-lg"
           onClick={() => onNavigate('ticket-vending')}
         >
-          <LogoMark className="h-11 w-11 drop-shadow-[2px_2px_0_#000]" />
-          <div className="flex flex-col">
+          <LogoMark className="h-10 w-10 drop-shadow-[2px_2px_0_#000]" decorative />
+          <span className="flex flex-col">
             <span className="font-dela text-lg text-[#ffe100] tracking-wider leading-none drop-shadow-[2px_2px_0_#000000]">
               マシマシ打
             </span>
             <span className="font-mono-code text-xs text-[#cec6aa] tracking-widest uppercase mt-0.5 font-bold">
               RAMEN COMBAT TYPER
             </span>
-          </div>
-        </div>
+          </span>
+        </button>
 
         {/* Center Screen Tabs */}
-        <nav className="hidden lg:flex items-center gap-1 p-1 bg-[#1c1b1b] rounded-lg border-2 border-[#353534]">
+        <nav aria-label="画面切り替え" className="hidden lg:flex items-center gap-1 p-1 bg-[#1c1b1b] rounded-lg border-2 border-[#353534]">
           <button
             type="button"
+            aria-current={currentScreen === 'ticket-vending' ? 'page' : undefined}
             onClick={() => onNavigate('ticket-vending')}
             className={`px-3 py-1.5 rounded transition-all whitespace-nowrap text-sm cursor-pointer ${
               currentScreen === 'ticket-vending'
-                ? 'bg-[#ffe100] text-[#0e0e0e] font-dela shadow-[0_3px_0_#000000]'
+                ? 'bg-[#ffe100] text-[#0e0e0e] font-mplus font-black shadow-[0_3px_0_#000000]'
                 : 'text-[#cec6aa] font-bold hover:bg-[#2a2a2a] hover:text-[#e5e2e1]'
             }`}
           >
@@ -97,10 +102,11 @@ export const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, bowls
           </button>
           <button
             type="button"
+            aria-current={currentScreen === 'leaderboard' ? 'page' : undefined}
             onClick={() => onNavigate('leaderboard')}
             className={`px-3 py-1.5 rounded transition-all whitespace-nowrap text-sm cursor-pointer ${
               currentScreen === 'leaderboard'
-                ? 'bg-[#ffe100] text-[#0e0e0e] font-dela shadow-[0_3px_0_#000000]'
+                ? 'bg-[#ffe100] text-[#0e0e0e] font-mplus font-black shadow-[0_3px_0_#000000]'
                 : 'text-[#cec6aa] font-bold hover:bg-[#2a2a2a] hover:text-[#e5e2e1]'
             }`}
           >
@@ -108,10 +114,11 @@ export const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, bowls
           </button>
           <button
             type="button"
+            aria-current={currentScreen === 'regular-card' ? 'page' : undefined}
             onClick={() => onNavigate('regular-card')}
             className={`px-3 py-1.5 rounded transition-all whitespace-nowrap text-sm cursor-pointer ${
               currentScreen === 'regular-card'
-                ? 'bg-[#ffe100] text-[#0e0e0e] font-dela shadow-[0_3px_0_#000000]'
+                ? 'bg-[#ffe100] text-[#0e0e0e] font-mplus font-black shadow-[0_3px_0_#000000]'
                 : 'text-[#cec6aa] font-bold hover:bg-[#2a2a2a] hover:text-[#e5e2e1]'
             }`}
           >
@@ -126,9 +133,9 @@ export const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, bowls
             <Icon name="ramen_dining" className="text-[#ffe100] text-lg" />
             <div className="flex flex-col leading-none">
               <span className="text-xs text-[#cec6aa] font-bold">通算完飲</span>
-              <span className="font-mono-code text-sm font-bold text-[#ffe100]">
+              <span className="font-mono-code text-sm font-bold text-[#ffffff]">
                 {formattedCups}
-                <span className="text-xs font-bold text-[#e5e2e1] ml-0.5">杯</span>
+                <span className="text-xs font-bold text-[#cec6aa] ml-0.5">杯</span>
               </span>
             </div>
           </div>
@@ -136,7 +143,8 @@ export const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, bowls
           {/* Sound & Screen Toggles */}
           <div className="flex items-center gap-1 bg-[#1c1b1b] p-1 rounded border border-[#353534]">
             <button
-              aria-label="Sound FX Toggle"
+              aria-label={isMuted ? '効果音をオンにする' : '効果音をオフにする'}
+              aria-pressed={!isMuted}
               className="w-8 h-8 rounded flex items-center justify-center text-[#cec6aa] hover:text-[#e5e2e1] hover:bg-[#2a2a2a] transition-colors cursor-pointer"
               title={isMuted ? '効果音をONにする' : '効果音をOFFにする'}
               type="button"
@@ -145,7 +153,8 @@ export const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, bowls
               <Icon name={isMuted ? 'volume_off' : 'volume_up'} className="text-lg" />
             </button>
             <button
-              aria-label="Fullscreen Toggle"
+              aria-label={isFullscreen ? '全画面表示を解除する' : '全画面表示にする'}
+              aria-pressed={isFullscreen}
               className="w-8 h-8 rounded flex items-center justify-center text-[#cec6aa] hover:text-[#e5e2e1] hover:bg-[#2a2a2a] transition-colors cursor-pointer"
               title="全画面表示切替"
               type="button"
@@ -173,32 +182,38 @@ export const Header: React.FC<HeaderProps> = ({ currentScreen, onNavigate, bowls
       </div>
 
       {/* Mobile Screen Tabs Bottom Bar */}
-      <div className="lg:hidden flex items-center justify-around px-2 py-1.5 bg-[#1c1b1b] border-t border-[#353534] overflow-x-auto">
+      <nav aria-label="画面切り替え（モバイル）" className="lg:hidden flex items-center justify-around px-2 py-1.5 bg-[#1c1b1b] border-t border-[#353534] overflow-x-auto">
         <button
+          type="button"
+          aria-current={currentScreen === 'ticket-vending' ? 'page' : undefined}
           onClick={() => onNavigate('ticket-vending')}
-          className={`px-2.5 py-1 text-xs rounded whitespace-nowrap cursor-pointer ${
-            currentScreen === 'ticket-vending' ? 'bg-[#ffe100] text-[#0e0e0e] font-dela' : 'text-[#cec6aa]'
+          className={`px-2.5 py-1 text-xs rounded whitespace-nowrap cursor-pointer font-mplus font-black ${
+            currentScreen === 'ticket-vending' ? 'bg-[#ffe100] text-[#0e0e0e]' : 'text-[#cec6aa]'
           }`}
         >
           食券購入
         </button>
         <button
+          type="button"
+          aria-current={currentScreen === 'leaderboard' ? 'page' : undefined}
           onClick={() => onNavigate('leaderboard')}
-          className={`px-2.5 py-1 text-xs rounded whitespace-nowrap cursor-pointer ${
-            currentScreen === 'leaderboard' ? 'bg-[#ffe100] text-[#0e0e0e] font-dela' : 'text-[#cec6aa]'
+          className={`px-2.5 py-1 text-xs rounded whitespace-nowrap cursor-pointer font-mplus font-black ${
+            currentScreen === 'leaderboard' ? 'bg-[#ffe100] text-[#0e0e0e]' : 'text-[#cec6aa]'
           }`}
         >
           完飲番付
         </button>
         <button
+          type="button"
+          aria-current={currentScreen === 'regular-card' ? 'page' : undefined}
           onClick={() => onNavigate('regular-card')}
-          className={`px-2.5 py-1 text-xs rounded whitespace-nowrap cursor-pointer ${
-            currentScreen === 'regular-card' ? 'bg-[#ffe100] text-[#0e0e0e] font-dela' : 'text-[#cec6aa]'
+          className={`px-2.5 py-1 text-xs rounded whitespace-nowrap cursor-pointer font-mplus font-black ${
+            currentScreen === 'regular-card' ? 'bg-[#ffe100] text-[#0e0e0e]' : 'text-[#cec6aa]'
           }`}
         >
           常連カード
         </button>
-      </div>
+      </nav>
     </header>
   );
 };
