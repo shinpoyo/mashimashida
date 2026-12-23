@@ -85,14 +85,14 @@ export const Leaderboard: React.FC<LeaderboardProps> = ({ userStats, lastResult,
             ))}
           </div>
           <div className="flex flex-col sm:flex-row gap-2 mt-4">
-            <button type="button" onClick={onPlayAgain} className="flex-1 py-3 bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-dela text-sm rounded-xl shadow-hard cursor-pointer">
+            <button type="button" onClick={onPlayAgain} className="flex-1 py-3 bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-mplus font-black text-sm rounded-xl shadow-hard active:translate-y-1 active:shadow-none cursor-pointer">
               同じ食券でもう一杯
             </button>
-            <button type="button" onClick={handleShareX} className="py-3 px-5 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer border border-[#353534]">
+            <button type="button" onClick={handleShareX} className="py-3 px-5 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-mplus font-black text-sm rounded-xl cursor-pointer border border-[#353534]">
               𝕏 で戦績咆哮
             </button>
-            <button type="button" onClick={onBackToShop} className="py-3 px-5 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer border border-[#353534]">
-              食券売場へ
+            <button type="button" onClick={onBackToShop} className="py-3 px-5 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-mplus font-black text-sm rounded-xl cursor-pointer border border-[#353534]">
+              食券購入へ
             </button>
           </div>
         </div>

@@ -16,7 +16,7 @@ export interface TicketConfig {
   price: number;
   badge: string;
   /** 札の色テーマ */
-  tone: 'yellow' | 'gold' | 'red' | 'black';
+  tone: 'blue' | 'yellow' | 'gold' | 'red' | 'black';
 }
 
 export type PenaltyId = 'none' | 'break3' | 'break1' | 'oni';

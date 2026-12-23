@@ -158,7 +158,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                     (e.target as HTMLInputElement).blur();
                   }
                 }}
-                className="w-full bg-[#0e0e0e] border-2 border-[#4c4732] focus:border-[#ffe100] rounded-lg px-3 py-2 text-[#ffe100] font-dela text-sm outline-none"
+                className="w-full bg-[#0e0e0e] border-2 border-[#4c4732] focus:border-[#ffe100] rounded-lg px-3 py-2 text-[#ffe100] font-mplus font-bold text-sm outline-none"
               />
               {nameErrorText || <p className="mt-1.5 text-xs text-[#cec6aa] font-bold">あなたはお店に通う常連客です。店主（写真の人）とは別人です。</p>}
               {RANKING_ENABLED && (
@@ -189,6 +189,8 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                       key={p.id}
                       type="button"
                       data-avatar={p.id}
+                      aria-label={p.label}
+                      aria-pressed={on}
                       title={p.label}
                       onClick={() => {
                         soundManager.uiClick();
@@ -205,7 +207,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                 })}
               </div>
               <div className="mt-3 flex items-center gap-2 flex-wrap">
-                <label className="py-2 px-3 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-mplus font-black text-xs rounded-lg cursor-pointer border border-[#353534] inline-flex items-center gap-1.5">
+                <label className="py-2 px-3 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-mplus font-black text-xs rounded-lg cursor-pointer border border-[#353534] inline-flex items-center gap-1.5 focus-within:outline-3 focus-within:outline-[#ffe100] focus-within:outline-offset-2">
                   <Icon name="upload" className="text-sm" />
                   画像をアップロード
                   <input id="avatarUpload" type="file" accept="image/*" className="sr-only" onChange={handleUpload} />
@@ -214,7 +216,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                   <span className="text-xs text-[#ffb3ae] font-bold">アップロードした画像を使用中</span>
                 )}
               </div>
-              {avatarError && <p className="mt-2 text-xs text-[#ff5555] font-bold">{avatarError}</p>}
+              {avatarError && <p role="alert" className="mt-2 text-xs text-[#ff5555] font-bold">{avatarError}</p>}
               <p className="mt-2 text-xs text-[#cec6aa] font-bold">画像は 128px に縮めて、この端末の中だけに保存します（どこにも送信しません）。</p>
             </div>
           </div>
@@ -281,9 +283,14 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
           <div className="flex gap-2">
             <input
               type="text"
+              aria-label="マイ・デフォルトコール"
+              maxLength={60}
               value={favoriteCall}
               onChange={(e) => setFavoriteCall(e.target.value)}
-              className="flex-1 bg-[#0e0e0e] border border-[#ffe100] rounded-lg p-2.5 text-sm font-dela text-[#ffe100] outline-none"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) handleSaveCall();
+              }}
+              className="flex-1 bg-[#0e0e0e] border-2 border-[#4c4732] focus:border-[#ffe100] rounded-lg p-2.5 text-sm font-mplus font-bold text-[#ffe100] outline-none"
             />
             <button
               type="button"
@@ -326,12 +333,12 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
               className={`p-3.5 rounded-xl border flex items-start gap-3 transition-all ${
                 badge.unlocked
                   ? 'bg-[#201f1f] border-[#ffe100]/50 shadow-md'
-                  : 'bg-[#0e0e0e] border-[#353534] opacity-40'
+                  : 'bg-[#0e0e0e] border-[#2a2a2a]'
               }`}
             >
               <div
                 className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                  badge.unlocked ? 'bg-[#ffe100] text-[#0e0e0e]' : 'bg-[#2a2a2a] text-[#4c4732]'
+                  badge.unlocked ? 'bg-[#ffe100] text-[#0e0e0e]' : 'bg-[#1c1b1b] text-[#6b6550]'
                 }`}
               >
                 <Icon name={badge.icon} />
@@ -347,7 +354,7 @@ export const RegularCard: React.FC<RegularCardProps> = ({ userStats, onNavigate,
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#cec6aa] font-bold mt-1 leading-tight">
+                <p className={`text-xs font-bold mt-1 leading-tight ${badge.unlocked ? 'text-[#cec6aa]' : 'text-[#979177]'}`}>
                   {badge.desc}
                 </p>
               </div>

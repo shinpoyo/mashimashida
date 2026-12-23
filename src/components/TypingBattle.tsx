@@ -59,6 +59,18 @@ interface GameState {
 
 const VERDICTS = ['CRITICAL GANKO HIT!!', 'MASHIMASHI PERFECT!!', 'SPEED CALL MASTER!!', 'ロット完全維持!!'];
 
+/** スペース込みのカナ文字列を、スペース抜きの進捗文字数（done）で入力済み／未入力に分ける */
+function splitKanaByDone(spacedKana: string, done: number): [string, string] {
+  let seen = 0;
+  let cut = 0;
+  for (let i = 0; i < spacedKana.length; i++) {
+    if (seen >= done) break;
+    if (!/\s/.test(spacedKana[i])) seen++;
+    cut = i + 1;
+  }
+  return [spacedKana.slice(0, cut), spacedKana.slice(cut)];
+}
+
 export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, onRankingUpdated, onShowBoard, onQuit, player }) => {
   const cfg = MODES[settings.mode];
   const ticket = TICKET_CONFIGS[settings.mode];
@@ -207,7 +219,10 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
       } else {
         say('ありがとうございましたー', 'success');
         soundManager.victory();
-        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#ffe100', '#c0282d', '#ffffff'] });
+        // 左右端から飛ばし、中央の称号やスコア数字に紙吹雪が重なりにくくする
+        const colors = ['#ffe100', '#c0282d', '#ffffff'];
+        confetti({ particleCount: 55, angle: 60, spread: 55, origin: { x: 0.1, y: 0.65 }, colors, disableForReducedMotion: true });
+        confetti({ particleCount: 55, angle: 120, spread: 55, origin: { x: 0.9, y: 0.65 }, colors, disableForReducedMotion: true });
       }
     },
     [cfg, rule, settings, onRecord, onRankingUpdated, player],
@@ -496,6 +511,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
   const rest = typer && !cfg.super ? typer.rest() : '';
   const kanaSrc = typer ? typer.src : '';
   const kanaDone = typer ? typer.kanaDone : 0;
+  const [spacedDone, spacedRest] = !cfg.super && shownCall ? splitKanaByDone(shownCall.kana, kanaDone) : ['', ''];
   // プレイ中の正確率・打鍵速度（ロット中の経過時間も含める）
   const totalKeys = s.keys + s.miss;
   const liveAcc = totalKeys ? ((s.keys / totalKeys) * 100).toFixed(1) : '100.0';
@@ -553,7 +569,15 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
     <div className={`relative flex flex-col gap-3 p-3 sm:p-4 ${shake ? 'animate-jiro-shake' : ''}`}>
       {/* 上段：状況を1行に集約 */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold">
-        <span className={`px-2 py-0.5 rounded font-dela ${ticket.tone === 'red' || ticket.tone === 'black' ? 'bg-[#970015] text-[#ffdad7]' : 'bg-[#ffe100] text-[#0e0e0e]'}`}>
+        <span
+          className={`px-2 py-0.5 rounded font-mplus font-black ${
+            ticket.tone === 'blue'
+              ? 'bg-[#2563eb] text-[#ffffff]'
+              : ticket.tone === 'red' || ticket.tone === 'black'
+                ? 'bg-[#b91c1c] text-[#ffffff]'
+                : 'bg-[#ffe100] text-[#0e0e0e]'
+          }`}
+        >
           {ticket.name}
         </span>
         <span className="text-[#cec6aa]">
@@ -602,6 +626,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
         <div
           key={bubbleKey}
           id="staffBubble"
+          aria-live="polite"
           className="animate-pop flex-1 min-w-0 bg-[#201f1f] text-[#e5e2e1] px-3 py-2 rounded-lg border border-[#353534] text-sm sm:text-base font-black truncate"
         >
           {bubble}
@@ -618,7 +643,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
           </div>
         ) : (
           <div className="relative w-16 h-16 shrink-0" title={`提供 ${s.served}/${cfg.lots}杯`}>
-            <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+            <svg aria-hidden="true" className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="46" stroke="#353534" strokeWidth="7" fill="transparent" />
               <circle
                 cx="50"
@@ -638,7 +663,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
               className={`absolute inset-1.5 rounded-full overflow-hidden border ${counter === 'ng' ? 'border-[#970015]' : 'border-[#ffe100]'} ${counter === 'served' ? 'animate-serve' : ''}`}
             >
               <RamenPhoto
-                className={`w-full h-full transition-all duration-300 ${counter === 'cooking' ? 'brightness-50 saturate-50' : counter === 'ng' ? 'grayscale brightness-75' : ''}`}
+                className={`w-full h-full transition-all duration-300 ${counter === 'cooking' ? 'brightness-75 saturate-75' : counter === 'ng' ? 'grayscale brightness-75' : ''}`}
                 position="49% 60%"
               />
             </div>
@@ -667,8 +692,8 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
             <span className="text-[#ffe100]">{kanaSrc.slice(0, kanaDone)}</span>
           ) : (
             <>
-              <span className="text-[#4c4732]">{kanaSrc.slice(0, kanaDone)}</span>
-              {kanaSrc.slice(kanaDone)}
+              <span className="text-[#7c765a]">{spacedDone}</span>
+              {spacedRest}
             </>
           )}
         </p>
@@ -680,8 +705,8 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
             phase === 'play' && <span className="inline-block w-[0.7em] rounded bg-[#ffe100] animate-pulse">&nbsp;</span>
           ) : (
             <>
-              {rest && <span className="cur inline-block px-1 rounded bg-[#ffe100] text-[#0e0e0e] shadow-[0_0_10px_#ffe100]">{rest.slice(0, 1)}</span>}
-              <span className="text-[#cec6aa]/60">{rest.slice(1)}</span>
+              {rest && <span className="cur inline-block px-[2px] -mx-[2px] rounded bg-[#ffe100] text-[#0e0e0e] shadow-[0_0_10px_#ffe100]">{rest.slice(0, 1)}</span>}
+              <span className="text-[#cec6aa]/65">{rest.slice(1)}</span>
             </>
           )}
         </div>
@@ -689,7 +714,7 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
           <div ref={timerBar} className="h-full w-full bg-[#ffe100]" />
         </div>
         <div className="mt-2 text-xs">
-          <span id="verdict" className="font-dela text-[#ffe100]">{verdict}</span>
+          <span id="verdict" aria-live="polite" className="font-mplus font-black tracking-wide text-[#ffe100]">{verdict}</span>
         </div>
       </div>
 
@@ -717,23 +742,23 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
       )}
 
       {imeWarn && (
-        <div className="absolute left-1/2 bottom-4 -translate-x-1/2 z-20 bg-[#970015] text-[#ffdad7] px-4 py-2 rounded-lg font-bold shadow-hard whitespace-nowrap">
+        <div role="alert" className="absolute left-1/2 bottom-4 -translate-x-1/2 z-20 bg-[#970015] text-[#ffdad7] px-4 py-2 rounded-lg font-bold shadow-hard whitespace-nowrap">
           IMEがオンになっています。半角英数に切り替えてください。
         </div>
       )}
 
       {/* 一時休戦 */}
       {paused && (
-        <div className="absolute inset-0 z-20 bg-black/80 rounded-2xl flex items-center justify-center p-4">
+        <div role="dialog" aria-modal="true" aria-label="一時休戦中" className="absolute inset-0 z-20 bg-black/80 rounded-2xl flex items-center justify-center p-4">
           <div className="bg-[#1c1b1b] border-4 border-[#ffe100] rounded-2xl p-6 max-w-md w-full shadow-hard-xl text-center">
             <h2 className="font-dela text-2xl text-[#ffe100] mb-2">一時休戦中</h2>
             <p className="text-xs text-[#cec6aa] mb-6 font-bold leading-relaxed">店主「おい！箸を止めるんじゃねえ！ロットが乱れるぞ！」</p>
             <div className="flex flex-col gap-3">
-              <button type="button" onClick={togglePause} className="w-full py-3 bg-[#ffe100] text-[#0e0e0e] font-dela rounded-xl shadow-hard-lg hover:bg-[#ffe330] cursor-pointer">
+              <button type="button" onClick={togglePause} className="w-full py-3 bg-[#ffe100] text-[#0e0e0e] font-mplus font-black text-sm rounded-xl shadow-hard-lg active:translate-y-1 active:shadow-none hover:bg-[#ffe330] cursor-pointer">
                 修行を再開する（Esc）
               </button>
-              <button type="button" onClick={onQuit} className="w-full py-2.5 bg-[#2a2a2a] text-[#cec6aa] font-dela rounded-xl hover:bg-[#353534] cursor-pointer">
-                食券売場へ戻る（記録なし）
+              <button type="button" onClick={onQuit} className="w-full py-2.5 bg-[#2a2a2a] text-[#cec6aa] font-mplus font-black text-sm rounded-xl hover:bg-[#353534] cursor-pointer">
+                食券購入へ戻る（記録なし）
               </button>
             </div>
           </div>
@@ -742,14 +767,14 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
 
       {/* 結果 */}
       {phase === 'over' && result && (
-        <div className="absolute inset-0 z-20 bg-black/85 rounded-2xl flex p-3 overflow-y-auto">
+        <div role="dialog" aria-modal="true" aria-label="修行結果" className="absolute inset-0 z-20 bg-black/85 rounded-2xl flex p-3 overflow-y-auto">
           <div
             id="resultModal"
             className={`m-auto bg-[#1c1b1b] border-4 rounded-2xl px-5 py-4 max-w-xl w-full shadow-hard-xl text-center ${
               result.expelled || result.gaveUp ? 'border-[#970015]' : 'border-[#ffe100]'
             }`}
           >
-            <div className={`inline-block px-4 py-1.5 font-dela text-sm rounded-full mb-2 shadow ${result.expelled || result.gaveUp ? 'bg-[#970015] text-[#ffdad7]' : 'bg-[#ffe100] text-[#0e0e0e]'}`}>
+            <div className={`inline-block px-4 py-1.5 font-mplus font-black text-sm rounded-full mb-2 shadow ${result.expelled || result.gaveUp ? 'bg-[#970015] text-[#ffdad7]' : 'bg-[#ffe100] text-[#0e0e0e]'}`}>
               {result.expelled ? '強制退店処分' : result.gaveUp ? 'ギブアップ退店' : '★ ロット完走！完飲完食 ★'}
             </div>
             <div className="text-xs text-[#cec6aa] font-bold">食券：{ticket.name} ／ ペナルティ：{rule.name}</div>
@@ -773,17 +798,17 @@ export const TypingBattle: React.FC<TypingBattleProps> = ({ settings, onRecord, 
                 </div>
               ))}
             </div>
-            {result.isBest && <div className="mb-3 py-1 bg-[#ffe100] text-[#0e0e0e] font-dela rounded">🏆 自己ベスト更新！</div>}
+            {result.isBest && <div className="mb-3 py-1 bg-[#ffe100] text-[#0e0e0e] font-mplus font-black text-sm rounded">🏆 自己ベスト更新！</div>}
             <RankLine state={rankState} name={player.name} />
             <div className="flex flex-col sm:flex-row gap-3">
-              <button type="button" onClick={start} className="flex-1 py-3 px-4 bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-dela text-sm rounded-xl shadow-hard-lg cursor-pointer">
+              <button type="button" onClick={start} className="flex-1 py-3 px-4 bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-mplus font-black text-sm rounded-xl shadow-hard-lg active:translate-y-1 active:shadow-none cursor-pointer">
                 もう一杯（Space）
               </button>
-              <button type="button" onClick={onShowBoard} className="py-3 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer">
+              <button type="button" onClick={onShowBoard} className="py-3 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-mplus font-black text-sm rounded-xl cursor-pointer">
                 完飲番付へ（Enter）
               </button>
-              <button type="button" onClick={onQuit} className="py-3 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-dela text-sm rounded-xl cursor-pointer">
-                食券売場（Esc）
+              <button type="button" onClick={onQuit} className="py-3 px-4 bg-[#2a2a2a] hover:bg-[#353534] text-[#e5e2e1] font-mplus font-black text-sm rounded-xl cursor-pointer">
+                食券購入（Esc）
               </button>
             </div>
           </div>

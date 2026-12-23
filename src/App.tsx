@@ -223,35 +223,37 @@ export default function App() {
 
   return (
     <div className="bg-[#131313] font-mplus text-[#e5e2e1] min-h-screen flex flex-col">
-      <Header
-        currentScreen={currentScreen}
-        onNavigate={handleNavigate}
-        bowlsCleared={userStats.bowlsCleared}
-        playerName={userStats.playerName}
-        avatar={userStats.avatar}
-      />
+      <div className="flex flex-col flex-1" inert={battleOpen || undefined}>
+        <Header
+          currentScreen={currentScreen}
+          onNavigate={handleNavigate}
+          bowlsCleared={userStats.bowlsCleared}
+          playerName={userStats.playerName}
+          avatar={userStats.avatar}
+        />
 
-      <main className="w-full pt-44 lg:pt-32 flex-1 max-w-[920px] mx-auto px-4">
-        {currentScreen === 'ticket-vending' && (
-          <TicketVending initialSettings={settings} bestScores={userStats.bestScores} onStartGame={handleStartGame} active={!battleOpen} />
-        )}
+        <main className="w-full pt-36 lg:pt-28 flex-1 max-w-[920px] mx-auto px-4">
+          {currentScreen === 'ticket-vending' && (
+            <TicketVending initialSettings={settings} bestScores={userStats.bestScores} onStartGame={handleStartGame} active={!battleOpen} />
+          )}
 
-        {currentScreen === 'leaderboard' && (
-          <Leaderboard
-            userStats={userStats}
-            lastResult={lastResult}
-            refreshKey={rankingRefreshKey}
-            onPlayAgain={openBattle}
-            onBackToShop={() => setCurrentScreen('ticket-vending')}
-          />
-        )}
+          {currentScreen === 'leaderboard' && (
+            <Leaderboard
+              userStats={userStats}
+              lastResult={lastResult}
+              refreshKey={rankingRefreshKey}
+              onPlayAgain={openBattle}
+              onBackToShop={() => setCurrentScreen('ticket-vending')}
+            />
+          )}
 
-        {currentScreen === 'regular-card' && (
-          <RegularCard userStats={userStats} onNavigate={handleNavigate} onUpdateStats={handleUpdateStats} />
-        )}
-      </main>
+          {currentScreen === 'regular-card' && (
+            <RegularCard userStats={userStats} onNavigate={handleNavigate} onUpdateStats={handleUpdateStats} />
+          )}
+        </main>
 
-      <Footer onNavigate={handleNavigate} />
+        <Footer onNavigate={handleNavigate} />
+      </div>
 
       {/* タイピング修行（ポップアップ） */}
       {battleOpen && (

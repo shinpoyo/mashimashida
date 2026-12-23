@@ -71,12 +71,12 @@ export const RuleIntro: React.FC<RuleIntroProps> = ({ eyebrow, title, chefLine, 
           type="button"
           id="ruleStartBtn"
           onClick={onStart}
-          className="flex-1 py-3 px-6 rounded-xl bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-dela text-lg tracking-wider shadow-hard-lg active:translate-y-1 transition-all flex items-center justify-center gap-3 cursor-pointer"
+          className="flex-1 py-3 px-6 rounded-xl bg-[#ffe100] hover:bg-[#ffe330] text-[#0e0e0e] font-dela text-lg tracking-wider shadow-hard-lg active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-3 cursor-pointer"
         >
           <Icon name="sports_kabaddi" className="text-2xl" />
           {startLabel}（Enter / Space）
         </button>
-        <button type="button" onClick={onBack} className="py-3 px-5 rounded-xl bg-[#2a2a2a] hover:bg-[#353534] text-[#cec6aa] font-dela text-sm cursor-pointer">
+        <button type="button" onClick={onBack} className="py-3 px-5 rounded-xl bg-[#2a2a2a] hover:bg-[#353534] text-[#cec6aa] font-mplus font-black text-sm cursor-pointer">
           {backLabel}（Esc）
         </button>
       </div>
@@ -112,7 +112,7 @@ export const RuleIntro: React.FC<RuleIntroProps> = ({ eyebrow, title, chefLine, 
               <div key={r.label} className="py-2 grid grid-cols-[5.5rem_1fr] gap-2 items-baseline">
                 <dt className="text-xs font-bold text-[#cec6aa]">{r.label}</dt>
                 <dd className="min-w-0">
-                  <span className={`font-dela text-[13px] ${r.tone === 'warn' ? 'text-[#ffb4ab]' : 'text-[#ffe100]'}`}>{r.value}</span>
+                  <span className={`font-mplus font-black text-sm ${r.tone === 'warn' ? 'text-[#ffb4ab]' : 'text-[#ffe100]'}`}>{r.value}</span>
                   {r.note && <span className="block text-xs font-bold text-[#cec6aa] leading-snug">{r.note}</span>}
                 </dd>
               </div>
