@@ -588,7 +588,9 @@ export function adminPage(url: URL): Response | null {
   return new Response(body, {
     headers: {
       'content-type': type,
-      'cache-control': 'no-cache',
+      // no-transform：Cloudflare が計測のスクリプト（Web Analytics）をページに差し込まないようにする
+      // （差し込まれても CSP でことわるので動かないが、コンソールにエラーが出るため）
+      'cache-control': 'no-cache, no-transform',
       'content-security-policy': CSP,
       'strict-transport-security': 'max-age=31536000',
       'x-robots-tag': 'noindex, nofollow',
